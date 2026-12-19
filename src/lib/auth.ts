@@ -152,6 +152,7 @@ export async function signUpWithEmail(values: RegisterValues) {
       password: values.password,
       phone: values.phone,
       district: values.district,
+      address: values.address,
       farmName: values.farmName || undefined,
       role: values.role,
     },

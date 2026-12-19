@@ -6,14 +6,20 @@ import { AuthLoading } from "@/components/auth/auth-loading";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DASHBOARD_HOME } from "@/lib/constants";
 
-export function PublicOnlyRoute({ children }: { children: ReactNode }) {
+export function PublicOnlyRoute({
+  children,
+  redirectTo,
+}: {
+  children: ReactNode;
+  redirectTo?: string;
+}) {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (isLoading || !isAuthenticated || !user) return;
-    router.replace(DASHBOARD_HOME[user.role]);
-  }, [isLoading, isAuthenticated, user, router]);
+    router.replace(redirectTo ?? DASHBOARD_HOME[user.role]);
+  }, [isLoading, isAuthenticated, user, redirectTo, router]);
 
   if (isLoading) {
     return <AuthLoading />;

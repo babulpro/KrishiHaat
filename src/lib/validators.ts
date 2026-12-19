@@ -20,8 +20,9 @@ export const registerSchema = z
     password: passwordSchema,
     phone: z.string().trim().min(10, "Enter a valid phone number"),
     district: z.string().min(1, "Select your district"),
+    address: z.string().trim().min(5, "Enter a complete address"),
     role: z.enum(["user", "operator"]),
-    farmName: z.string().trim().optional().default(""),
+    farmName: z.string().trim(),
   })
   .refine(
     (values) => values.role !== "operator" || values.farmName.length > 0,
