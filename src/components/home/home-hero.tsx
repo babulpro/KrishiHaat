@@ -1,0 +1,187 @@
+"use client";
+
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, BadgeCheck, Leaf, Sprout, Truck } from "lucide-react";
+
+const featuredHarvests = [
+  {
+    name: "Alphonso Mango",
+    farm: "Green Valley Farm",
+    district: "Rajshahi",
+    kg: "120 kg left",
+    emoji: "🥭",
+    tone: "bg-amber-100 text-amber-900",
+  },
+  {
+    name: "Red Tomato",
+    farm: "Padma Farmers Group",
+    district: "Kushtia",
+    kg: "85 kg left",
+    emoji: "🍅",
+    tone: "bg-rose-100 text-rose-900",
+  },
+  {
+    name: "Fresh Honey",
+    farm: "Sunderban Bee Keepers",
+    district: "Khulna",
+    kg: "40 kg left",
+    emoji: "🍯",
+    tone: "bg-yellow-100 text-yellow-900",
+  },
+];
+
+const promises = [
+  {
+    icon: BadgeCheck,
+    title: "Verified growers",
+    description: "Every operator is reviewed before selling.",
+  },
+  {
+    icon: Leaf,
+    title: "Seasonal harvests",
+    description: "Reserve while crops are still growing.",
+  },
+  {
+    icon: Truck,
+    title: "Direct delivery",
+    description: "Fresh from the farm to your doorstep.",
+  },
+];
+
+function fadeUp(delay: number, reduceMotion: boolean | null) {
+  if (reduceMotion) return {};
+
+  return {
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6, delay, ease: "easeOut" as const },
+  };
+}
+
+export function HomeHero() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50 to-background">
+      <div className="pointer-events-none absolute -left-32 top-10 h-72 w-72 rounded-full bg-leaf/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-harvest/10 blur-3xl" />
+
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28">
+        <motion.div {...fadeUp(0, reduceMotion)}>
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-surface/80 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-forest">
+            <Sprout className="h-4 w-4" />
+            Farm-to-home, the honest way
+          </span>
+
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            Pre-order this season&apos;s harvest,{" "}
+            <span className="text-leaf">straight from the farmer.</span>
+          </h1>
+
+          <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">
+            Discover fresh batches from verified farmer groups, reserve the
+            quantity you need, and receive your harvest shortly after it is
+            collected.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/batches"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm transition hover:bg-forest/90"
+            >
+              Browse Harvests
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-foreground shadow-sm transition hover:bg-background"
+            >
+              Sell Your Harvest
+            </Link>
+          </div>
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-3">
+            {promises.map((promise) => {
+              const Icon = promise.icon;
+
+              return (
+                <div key={promise.title} className="flex gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-forest">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-foreground">
+                      {promise.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-muted">
+                      {promise.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        <motion.div
+          {...fadeUp(0.15, reduceMotion)}
+          className="relative mx-auto w-full max-w-lg"
+        >
+          <div className="rounded-[2rem] border border-border bg-surface p-6 shadow-xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                  This week&apos;s harvest
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-foreground">
+                  Fresh from the field
+                </h2>
+              </div>
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                Open now
+              </span>
+            </div>
+
+            <div className="mt-6 space-y-3">
+              {featuredHarvests.map((harvest) => (
+                <div
+                  key={harvest.name}
+                  className="flex items-center gap-4 rounded-2xl border border-border p-3"
+                >
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${harvest.tone}`}
+                  >
+                    {harvest.emoji}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-foreground">
+                      {harvest.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted">
+                      {harvest.farm} · {harvest.district}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs font-bold text-forest">
+                    {harvest.kg}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 flex items-center gap-3 rounded-2xl bg-emerald-50 p-4">
+              <Truck className="h-5 w-5 shrink-0 text-forest" />
+              <p className="text-sm leading-6 text-forest">
+                Your order is delivered after harvest, at its freshest.
+              </p>
+            </div>
+          </div>
+
+          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl bg-harvest px-4 py-3 text-sm font-bold text-white shadow-lg sm:block">
+            Fair prices, always.
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
