@@ -33,6 +33,10 @@ export function getAuthToken() {
   return authToken;
 }
 
+export function clearAuthToken() {
+  authToken = null;
+}
+
 type UnknownRecord = Record<string, unknown>;
 
 function isRecord(value: unknown): value is UnknownRecord {
