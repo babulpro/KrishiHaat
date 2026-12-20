@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CalendarDays, MapPin, Package, Truck } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { FormError, HelperText, Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/components/providers/auth-provider";
+import { DISTRICTS } from "@/constants/districts";
+import { useBatch } from "@/hooks/use-batch";
+import { apiPost } from "@/lib/api";
+import { formatDate, formatMoney, formatQuantity } from "@/lib/utils";
+import { orderSchema, type OrderValues } from "@/lib/validators";
+
+type CreateOrderData = { checkoutUrl: string; sessionId?: string };
+
+export function BatchDetails() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { data: batch, isLoading, isError } = useBatch(id);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<OrderValues, unknown, OrderValues>({
+    resolver: zodResolver(orderSchema),
+    defaultValues: { quantityKg: 1, phone: "", district: "", address: "" },
+  });
+
+  useEffect(() => {
+    if (!batch) return;
+    reset({
+      quantityKg: Math.max(1, batch.minOrderKg || 1),
+      phone: user?.phone ?? "",
+      district: user?.district ?? "",
+      address: user?.address ?? "",
+    });
+  }, [batch, user, reset]);
+
+  const qty = Number(watch("quantityKg") || 0);
+  const canOrder =
+    !!batch &&
+    batch.status === "open" &&
+    batch.availableKg > 0 &&
+    batch.availableKg >= (batch.minOrderKg || 1);
+
+  const onSubmit = handleSubmit(async (values) => {
+    if (!batch) return;
+    if (!isAuthenticated) {
+      router.push(`/login?next=/batches/${batch._id}`);
+      return;
+    }
+    if (user?.role !== "user") {
+      toast.error("Only buyer accounts can place pre-orders.");
+      return;
+    }
+    try {
+      const data = await apiPost<CreateOrderData>("/api/orders", {
+        batchId: batch._id,
+        quantityKg: values.quantityKg,
+        phone: values.phone,
+        address: values.address,
+      });
+      if (!data?.checkoutUrl) throw new Error("Missing checkout URL");
+      toast.success("Order created. Redirecting to secure payment...");
+      window.location.href = data.checkoutUrl;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not create order");
+    }
+  });
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <Skeleton className="h-[420px] w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (isError || !batch) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <EmptyState
+          title="Batch not found"
+          description="This harvest batch may have been removed or the link is invalid."
+          action={<Link href="/batches" className="text-sm font-bold text-forest hover:underline">Back to batches</Link>}
+        />
+      </div>
+    );
+  }
+
+  const total = qty > 0 ? qty * batch.pricePerKg + (batch.deliveryCharge ?? 0) : 0;
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <Link href="/batches" className="text-sm font-semibold text-forest hover:underline">← Back to batches</Link>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-2">
+        <div>
+          <div className="overflow-hidden rounded-2xl border border-border bg-emerald-50">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={batch.image || "/placeholders/batch.svg"} alt={batch.title} className="h-[420px] w-full object-cover" />
+          </div>
+          <div className="mt-6 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-forest">{batch.category ?? batch.cropName}</span>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-700">{batch.status}</span>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-leaf">{batch.cropName}{batch.farmName ? ` • ${batch.farmName}` : ""}</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">{batch.title}</h1>
+              {batch.description ? <p className="mt-3 leading-7 text-muted">{batch.description}</p> : null}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Info icon={<MapPin className="h-4 w-4" />} label="Location" value={[batch.location?.address, batch.district ?? batch.location?.district].filter(Boolean).join(", ") || "—"} />
+              <Info icon={<CalendarDays className="h-4 w-4" />} label="Harvest date" value={formatDate(batch.harvestDate)} />
+              <Info icon={<Package className="h-4 w-4" />} label="Availability" value={`${formatQuantity(batch.availableKg)} available / ${formatQuantity(batch.totalKg)} total`} />
+              <Info icon={<Truck className="h-4 w-4" />} label="Delivery window" value={batch.deliveryWindow || "After harvest (operator confirms)"} />
+            </div>
+          </div>
+        </div>
+
+        <Card className="h-fit">
+          <CardContent className="p-6">
+            <p className="text-sm font-semibold text-muted">Price per kg</p>
+            <p className="mt-1 text-3xl font-bold text-foreground">{formatMoney(batch.pricePerKg)}</p>
+            <p className="mt-2 text-sm text-muted">
+              Min order: {formatQuantity(batch.minOrderKg)}{batch.deliveryCharge ? ` • Delivery: ${formatMoney(batch.deliveryCharge)}` : " • Delivery: TBD"}
+            </p>
+
+            {!canOrder ? (
+              <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                This batch is not available for new pre-orders right now.
+              </div>
+            ) : null}
+
+            <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+              <div>
+                <Label htmlFor="quantityKg">Quantity (kg)</Label>
+                <Input id="quantityKg" type="number" min={batch.minOrderKg || 1} max={batch.availableKg} step={1} error={!!errors.quantityKg} {...register("quantityKg")} />
+                <HelperText>Available: {formatQuantity(batch.availableKg)}</HelperText>
+                <FormError message={errors.quantityKg?.message} />
+              </div>
+              <div>
+                <Label htmlFor="phone">Phone</Label>
+                <Input id="phone" error={!!errors.phone} {...register("phone")} />
+                <FormError message={errors.phone?.message} />
+              </div>
+              <div>
+                <Label htmlFor="district">Delivery district</Label>
+                <Select id="district" error={!!errors.district} {...register("district")}>
+                  <option value="">Select district</option>
+                  {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                </Select>
+                <FormError message={errors.district?.message} />
+              </div>
+              <div>
+                <Label htmlFor="address">Delivery address</Label>
+                <Textarea id="address" rows={3} error={!!errors.address} {...register("address")} />
+                <FormError message={errors.address?.message} />
+              </div>
+
+              <div className="rounded-xl bg-background p-4 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted">Estimated total</span>
+                  <span className="font-bold text-foreground">{formatMoney(total || batch.pricePerKg)}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">Includes delivery charge when set. Final amount is confirmed by backend.</p>
+              </div>
+
+              {!authLoading && !isAuthenticated ? (
+                <Button type="button" className="w-full" onClick={() => router.push(`/login?next=/batches/${batch._id}`)}>
+                  Login to pre-order
+                </Button>
+              ) : !authLoading && user?.role !== "user" ? (
+                <div className="rounded-xl border border-border bg-background p-3 text-sm text-muted">
+                  Signed in as <span className="font-semibold capitalize">{user?.role}</span>. Only buyer (user) accounts can place pre-orders.
+                </div>
+              ) : (
+                <Button type="submit" className="w-full" loading={isSubmitting} disabled={!canOrder || authLoading}>
+                  Pre-order &amp; pay securely
+                </Button>
+              )}
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  );
+}
+
+function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted">{icon}{label}</div>
+      <p className="mt-2 text-sm font-medium text-foreground">{value}</p>
+    </div>
+  );
+}
