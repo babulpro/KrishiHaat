@@ -33,7 +33,8 @@ const schema = z.object({
   deliveryCharge: z.coerce.number().min(0, "Delivery charge cannot be negative").default(0),
 }).refine((v) => v.minOrderKg <= v.totalKg, { path: ["minOrderKg"], message: "Minimum order cannot be greater than total kg" });
 
-type Values = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
+type Values = z.output<typeof schema>;
 
 export default function EditBatchPage() {
   const { id } = useParams<{ id: string }>();
@@ -41,7 +42,7 @@ export default function EditBatchPage() {
   const qc = useQueryClient();
   const { data: batch, isLoading, isError } = useBatch(id);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<Values, unknown, Values>({
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
     resolver: zodResolver(schema),
     defaultValues: { title: "", description: "", image: "", harvestDate: "", deliveryWindow: "", district: "", address: "", totalKg: 0, pricePerKg: 0, minOrderKg: 1, deliveryCharge: 0 },
   });

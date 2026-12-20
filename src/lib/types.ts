@@ -160,6 +160,14 @@ export interface PaymentListData {
   payments: PaymentRecord[];
 }
 
+export interface AdminUsersData {
+  users: User[];
+}
+
+export interface AdminBatchesData {
+  batches: Batch[];
+}
+
 export interface AdminPaymentsData {
   payments: PaymentRecord[];
   summary?: {

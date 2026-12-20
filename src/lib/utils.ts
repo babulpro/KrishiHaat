@@ -12,6 +12,16 @@ export function formatBdt(value: number) {
   }).format(value)}`;
 }
 
+export function formatMoney(value: number) {
+  return formatBdt(value);
+}
+
+export function formatQuantity(value: number) {
+  return `${new Intl.NumberFormat("en-BD", {
+    maximumFractionDigits: 2,
+  }).format(value)} kg`;
+}
+
 export function formatDate(
   value?: string,
   options?: Intl.DateTimeFormatOptions,

@@ -1,5 +1,11 @@
 import { HOME_BATCH_LIMIT } from "@/lib/constants";
-import type { BatchQuery } from "@/lib/types";
+import type {
+  BatchQuery,
+  BatchStatus,
+  CropCategory,
+  PaymentRecordStatus,
+  Role,
+} from "@/lib/types";
 
 export const batchKeys = {
   all: ["batches"] as const,
@@ -13,4 +19,23 @@ export const batchKeys = {
       limit: HOME_BATCH_LIMIT,
     },
   ] as const,
+};
+
+export const cropKeys = {
+  all: ["crops"] as const,
+  list: (query?: { category?: CropCategory | ""; isActive?: boolean }) =>
+    ["crops", "list", query ?? {}] as const,
+};
+
+export const adminKeys = {
+  usersRoot: () => ["admin", "users"] as const,
+  users: (role?: Role | "") => ["admin", "users", { role: role || "" }] as const,
+  batches: (status?: BatchStatus | "") =>
+    ["admin", "batches", { status: status || "" }] as const,
+  payments: (status?: PaymentRecordStatus | "") =>
+    ["admin", "payments", { status: status || "" }] as const,
+};
+
+export const userKeys = {
+  me: () => ["users", "me"] as const,
 };

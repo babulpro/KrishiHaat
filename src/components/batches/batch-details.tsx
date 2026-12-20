@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, MapPin, Package, Truck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -35,7 +36,7 @@ export function BatchDetails() {
     reset,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<OrderValues, unknown, OrderValues>({
+  } = useForm<z.input<typeof orderSchema>, unknown, OrderValues>({
     resolver: zodResolver(orderSchema),
     defaultValues: { quantityKg: 1, phone: "", district: "", address: "" },
   });

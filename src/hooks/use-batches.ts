@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "@/lib/api";
+import { apiGet, type QueryValue } from "@/lib/api";
 import { HOME_BATCH_LIMIT } from "@/lib/constants";
 import { batchKeys } from "@/lib/query-keys";
 import type { BatchListData, BatchQuery } from "@/lib/types";
@@ -15,7 +15,7 @@ export function useBatches(
     queryKey: batchKeys.list(query),
     queryFn: () =>
       apiGet<BatchListData>("/api/batches", {
-        query,
+        query: query as unknown as Record<string, QueryValue>,
         auth: false,
       }),
     enabled: options?.enabled ?? true,

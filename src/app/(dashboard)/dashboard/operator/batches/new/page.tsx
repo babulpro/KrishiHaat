@@ -35,7 +35,8 @@ const schema = z.object({
   message: "Minimum order cannot be greater than total kg",
 });
 
-type Values = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
+type Values = z.output<typeof schema>;
 
 export default function NewBatchPage() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function NewBatchPage() {
   const { data: cropsData, isLoading: cropsLoading } = useCrops();
   const crops = (cropsData?.crops ?? []).filter((c) => c.isActive);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values, unknown, Values>({
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
     resolver: zodResolver(schema),
     defaultValues: { cropId: "", title: "", description: "", image: "", harvestDate: "", deliveryWindow: "", district: "", address: "", totalKg: 0, pricePerKg: 0, minOrderKg: 1, deliveryCharge: 0 },
   });
