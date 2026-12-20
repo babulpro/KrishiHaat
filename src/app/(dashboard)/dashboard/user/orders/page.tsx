@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Select } from "@/components/ui/select";
+import { useMyOrders } from "@/hooks/use-my-orders";
+import { formatDate, formatMoney, formatQuantity } from "@/lib/utils";
+import type { OrderStatus } from "@/lib/types";
+
+const STATUSES: OrderStatus[] = ["pending", "confirmed", "dispatched", "delivered", "failed", "cancelled"];
+
+const statusTone: Record<string, string> = {
+  pending: "bg-amber-50 text-amber-700",
+  confirmed: "bg-emerald-50 text-emerald-700",
+  dispatched: "bg-sky-50 text-sky-700",
+  delivered: "bg-emerald-100 text-emerald-800",
+  failed: "bg-rose-50 text-rose-700",
+  cancelled: "bg-slate-100 text-slate-700",
+};
+
+export default function MyOrdersPage() {
+  const [status, setStatus] = useState<OrderStatus | "">("");
+  const { data, isLoading, isError } = useMyOrders(status);
+  const orders = data?.orders ?? [];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">My Orders</h1>
+          <p className="mt-1 text-sm text-muted">Track your harvest pre-orders and delivery status.</p>
+        </div>
+        <div className="w-full sm:w-52">
+          <Select value={status} onChange={(e) => setStatus(e.target.value as OrderStatus | "")}>
+            <option value="">All statuses</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </Select>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)}</div>
+      ) : isError ? (
+        <EmptyState title="Could not load orders" description="Please try again in a moment." />
+      ) : orders.length === 0 ? (
+        <EmptyState
+          title="No orders yet"
+          description="When you pre-order a harvest batch, it will appear here."
+          action={<Link href="/batches" className="text-sm font-bold text-forest hover:underline">Browse batches</Link>}
+        />
+      ) : (
+        <div className="space-y-3">
+          {orders.map((o) => (
+            <div key={o._id} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className="font-bold text-foreground">{o.batchTitle || o.cropName || "Harvest order"}</p>
+                  <p className="mt-1 text-sm text-muted">
+                    {o.cropName ? `${o.cropName} • ` : ""}{formatQuantity(o.quantityKg)} • {formatMoney(o.totalAmount)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    Placed {formatDate(o.createdAt)}{o.harvestDate ? ` • Harvest ${formatDate(o.harvestDate)}` : ""}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusTone[o.status] ?? "bg-slate-100 text-slate-700"}`}>{o.status}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${o.paymentStatus === "paid" ? "bg-emerald-50 text-emerald-700" : o.paymentStatus === "refund_pending" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-700"}`}>
+                    payment: {o.paymentStatus.replace("_", " ")}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
