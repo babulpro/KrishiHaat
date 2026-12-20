@@ -87,6 +87,11 @@ export default function OperatorBatchesPage() {
                   <Link href={`/dashboard/operator/batches/${b._id}/orders`}>
                     <Button variant="outline" size="sm">View orders</Button>
                   </Link>
+                  {b.status === "open" ? (
+                    <Link href={`/dashboard/operator/batches/${b._id}/edit`}>
+                      <Button variant="outline" size="sm">Edit</Button>
+                    </Link>
+                  ) : null}
                   {(nextActions[b.status] ?? []).map((a) => (
                     <Button key={a.status} variant={a.variant ?? "outline"} size="sm"
                       loading={statusMut.isPending && statusMut.variables?.id === b._id && statusMut.variables?.status === a.status}
