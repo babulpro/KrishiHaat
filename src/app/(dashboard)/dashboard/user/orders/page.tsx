@@ -62,6 +62,14 @@ export default function MyOrdersPage() {
                   <p className="mt-1 text-xs text-muted">
                     Placed {formatDate(o.createdAt)}{o.harvestDate ? ` • Harvest ${formatDate(o.harvestDate)}` : ""}
                   </p>
+                  {o.unitPrice !== undefined ? (
+                    <p className="mt-1 text-xs text-muted">
+                      Unit price: {formatMoney(o.unitPrice)}/kg
+                    </p>
+                  ) : null}
+                  {o.address ? (
+                    <p className="mt-1 text-xs text-muted">Delivery: {o.address}</p>
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusTone[o.status] ?? "bg-slate-100 text-slate-700"}`}>{o.status}</span>

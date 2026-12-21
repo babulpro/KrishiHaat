@@ -74,7 +74,7 @@ export function BatchDetails() {
         batchId: batch._id,
         quantityKg: values.quantityKg,
         phone: values.phone,
-        address: values.address,
+        address: `${values.address.trim()}, ${values.district}`,
       });
       if (!data?.checkoutUrl) throw new Error("Missing checkout URL");
       toast.success("Order created. Redirecting to secure payment...");

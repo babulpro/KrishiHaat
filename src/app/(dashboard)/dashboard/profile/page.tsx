@@ -67,11 +67,11 @@ function ProfileContent() {
   const onSubmit = handleSubmit(async (values) => {
     const payload: ProfileUpdate = {
       name: values.name,
-      image: values.image || undefined,
       phone: values.phone,
       district: values.district,
       address: values.address,
-      farmName: values.farmName ?? "",
+      ...(values.image ? { image: values.image } : {}),
+      ...(values.farmName.trim() ? { farmName: values.farmName.trim() } : {}),
     };
 
     try {

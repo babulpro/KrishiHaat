@@ -38,8 +38,14 @@ const defaultValues: FormInput = {
 };
 
 export default function AdminCropsPage() {
-  const { data, isLoading, isError } = useCrops();
-  const crops = data?.crops ?? [];
+  const activeQuery = useCrops({ isActive: true });
+  const inactiveQuery = useCrops({ isActive: false });
+  const isLoading = activeQuery.isLoading || inactiveQuery.isLoading;
+  const isError = activeQuery.isError || inactiveQuery.isError;
+  const crops = [
+    ...(activeQuery.data?.crops ?? []),
+    ...(inactiveQuery.data?.crops ?? []),
+  ];
   const createMut = useCreateCrop();
   const updateMut = useUpdateCrop();
   const deleteMut = useDeleteCrop();
@@ -98,6 +104,15 @@ export default function AdminCropsPage() {
       if (editing?._id === crop._id) cancelEdit();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not deactivate crop");
+    }
+  };
+
+  const onReactivate = async (crop: Crop) => {
+    try {
+      await updateMut.mutateAsync({ id: crop._id, payload: { isActive: true } });
+      toast.success("Crop reactivated.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not reactivate crop");
     }
   };
 
@@ -191,10 +206,17 @@ export default function AdminCropsPage() {
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-2">
                           <Button variant="outline" size="sm" onClick={() => startEdit(crop)} disabled={busy}>Edit</Button>
-                          <Button variant="ghost" size="sm" onClick={() => onDelete(crop)} disabled={busy || !crop.isActive}
-                            loading={deleteMut.isPending && deleteMut.variables === crop._id}>
-                            {crop.isActive ? "Deactivate" : "Inactive"}
-                          </Button>
+                          {crop.isActive ? (
+                            <Button variant="ghost" size="sm" onClick={() => onDelete(crop)} disabled={busy}
+                              loading={deleteMut.isPending && deleteMut.variables === crop._id}>
+                              Deactivate
+                            </Button>
+                          ) : (
+                            <Button variant="primary" size="sm" onClick={() => onReactivate(crop)} disabled={busy}
+                              loading={updateMut.isPending && updateMut.variables?.id === crop._id}>
+                              Reactivate
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

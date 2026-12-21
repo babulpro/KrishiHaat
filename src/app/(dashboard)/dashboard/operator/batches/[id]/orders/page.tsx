@@ -51,9 +51,13 @@ export default function BatchOrdersPage() {
                   <td className="px-4 py-3">
                     <p className="font-medium text-foreground">{o.buyerName || o.buyerEmail || "Buyer"}</p>
                     <p className="text-xs text-muted">{o.buyerPhone || o.buyerEmail || ""}</p>
+                    {o.address ? <p className="mt-1 max-w-xs text-xs text-muted">{o.address}</p> : null}
                   </td>
                   <td className="px-4 py-3 text-muted">{formatQuantity(o.quantityKg)}</td>
-                  <td className="px-4 py-3 text-foreground">{formatMoney(o.totalAmount)}</td>
+                  <td className="px-4 py-3 text-foreground">
+                    <p>{formatMoney(o.totalAmount)}</p>
+                    {o.unitPrice !== undefined ? <p className="text-xs text-muted">{formatMoney(o.unitPrice)}/kg</p> : null}
+                  </td>
                   <td className="px-4 py-3 capitalize text-muted">{o.status}</td>
                   <td className="px-4 py-3 capitalize text-muted">{o.paymentStatus.replace("_", " ")}</td>
                   <td className="px-4 py-3 text-muted">{formatDate(o.createdAt)}</td>

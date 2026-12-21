@@ -93,26 +93,24 @@ export type OrderPaymentStatus = "unpaid" | "paid" | "refund_pending";
 export interface Order {
   _id: string;
   batchId: string;
+  cropId?: string;
   batchTitle?: string;
   cropName?: string;
-  image?: string;
   harvestDate?: string;
   operatorEmail?: string;
-  farmName?: string;
   buyerName?: string;
   buyerEmail?: string;
   buyerPhone?: string;
-  deliveryAddress?: string;
-  deliveryDistrict?: string;
+  address?: string;
   quantityKg: number;
-  pricePerKg?: number;
-  deliveryCharge?: number;
+  unitPrice?: number;
   totalAmount: number;
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
   tranId?: string;
   stripeSessionId?: string;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export type PaymentRecordStatus =
