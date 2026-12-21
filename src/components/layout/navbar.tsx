@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Loader2, LogOut, Menu, X } from "lucide-react";
 import { toast } from "sonner";
+import { AiAssistantLink } from "@/components/layout/ai-assistant-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DASHBOARD_HOME, ROLE_LABELS } from "@/lib/constants";
@@ -64,19 +65,30 @@ export function Navbar() {
           className="hidden items-center gap-7 md:flex"
           aria-label="Main navigation"
         >
-          {publicLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={isActive(link.href) ? "page" : undefined}
-              className={cn(
-                "text-sm font-semibold transition-colors hover:text-forest",
-                isActive(link.href) ? "text-forest" : "text-muted",
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {publicLinks.map((link) =>
+            link.href === "/ai" ? (
+              <AiAssistantLink
+                key={link.href}
+                active={isActive(link.href)}
+                className={cn(
+                  "text-sm font-semibold transition-colors hover:text-forest",
+                  isActive(link.href) ? "text-forest" : "text-muted",
+                )}
+              />
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={cn(
+                  "text-sm font-semibold transition-colors hover:text-forest",
+                  isActive(link.href) ? "text-forest" : "text-muted",
+                )}
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -185,21 +197,35 @@ export function Navbar() {
       {mobileOpen ? (
         <div className="border-t border-border bg-surface md:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-            {publicLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "rounded-xl px-3 py-2.5 text-sm font-semibold",
-                  isActive(link.href)
-                    ? "bg-emerald-50 text-forest"
-                    : "text-muted hover:bg-background",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {publicLinks.map((link) =>
+              link.href === "/ai" ? (
+                <AiAssistantLink
+                  key={link.href}
+                  active={isActive(link.href)}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "rounded-xl px-3 py-2.5 text-sm font-semibold",
+                    isActive(link.href)
+                      ? "bg-emerald-50 text-forest"
+                      : "text-muted hover:bg-background",
+                  )}
+                />
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "rounded-xl px-3 py-2.5 text-sm font-semibold",
+                    isActive(link.href)
+                      ? "bg-emerald-50 text-forest"
+                      : "text-muted hover:bg-background",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
 
             {isAuthenticated && user ? (
               <>

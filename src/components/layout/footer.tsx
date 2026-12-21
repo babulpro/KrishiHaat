@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { AiAssistantLink } from "@/components/layout/ai-assistant-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { CROP_CATEGORIES } from "@/lib/constants";
 
@@ -86,9 +87,13 @@ export async function Footer() {
             <ul className="mt-4 space-y-2 text-sm text-emerald-100/80">
               {quickLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="hover:text-white">
-                    {link.label}
-                  </Link>
+                  {link.href === "/ai" ? (
+                    <AiAssistantLink className="hover:text-white" />
+                  ) : (
+                    <Link href={link.href} className="hover:text-white">
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
