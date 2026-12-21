@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ export function PaymentResult({
   message,
   detail,
   actions,
+  children,
 }: {
   icon: LucideIcon;
   tone: "success" | "warning" | "danger";
@@ -19,6 +21,7 @@ export function PaymentResult({
   message: string;
   detail?: string;
   actions: Action[];
+  children?: ReactNode;
 }) {
   const tones = {
     success: "bg-emerald-50 text-emerald-700",
@@ -36,6 +39,7 @@ export function PaymentResult({
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-foreground">{title}</h1>
           <p className="mt-3 text-sm leading-7 text-muted">{message}</p>
           {detail ? <p className="mt-3 break-all rounded-xl bg-background px-4 py-3 text-xs text-muted">{detail}</p> : null}
+          {children}
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             {actions.map((a) => (
               <Link key={a.href + a.label} href={a.href}>

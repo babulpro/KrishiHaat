@@ -13,7 +13,6 @@ const STATUSES: PaymentRecordStatus[] = ["INIT", "PAID", "FAILED", "CANCELLED", 
 const statusTone: Record<string, string> = {
   INIT: "bg-amber-50 text-amber-700",
   PAID: "bg-emerald-50 text-emerald-700",
-  VALID: "bg-emerald-50 text-emerald-700",
   FAILED: "bg-rose-50 text-rose-700",
   CANCELLED: "bg-slate-100 text-slate-700",
   REFUND_PENDING: "bg-amber-50 text-amber-700",

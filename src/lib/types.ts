@@ -72,7 +72,6 @@ export interface Batch {
   availableKg: number;
   pricePerKg: number;
   minOrderKg: number;
-  deliveryCharge?: number;
   status: BatchStatus;
   operatorName?: string;
   operatorEmail?: string;
@@ -116,7 +115,6 @@ export interface Order {
 export type PaymentRecordStatus =
   | "INIT"
   | "PAID"
-  | "VALID"
   | "FAILED"
   | "CANCELLED"
   | "REFUND_PENDING";
@@ -124,14 +122,10 @@ export type PaymentRecordStatus =
 export interface PaymentRecord {
   _id: string;
   orderId?: string;
-  batchId?: string;
   tranId: string;
-  valId?: string;
   amount: number;
   currency?: string;
   status: PaymentRecordStatus;
-  cardType?: string;
-  paymentMethod?: string;
   stripeSessionId?: string;
   buyerEmail?: string;
   operatorEmail?: string;

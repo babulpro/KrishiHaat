@@ -11,7 +11,6 @@ import type { PaymentRecordStatus } from "@/lib/types";
 const statusTone: Record<string, string> = {
   INIT: "bg-amber-50 text-amber-700",
   PAID: "bg-emerald-50 text-emerald-700",
-  VALID: "bg-emerald-50 text-emerald-700",
   FAILED: "bg-rose-50 text-rose-700",
   CANCELLED: "bg-slate-100 text-slate-700",
   REFUND_PENDING: "bg-purple-50 text-purple-700",
@@ -74,7 +73,6 @@ export default function AdminPaymentsPage() {
                   <td className="px-4 py-3 text-muted">{formatDate(p.createdAt)}</td>
                   <td className="px-4 py-3">
                     <p className="font-medium text-foreground">{p.tranId}</p>
-                    {p.paymentMethod || p.cardType ? <p className="text-xs text-muted">{p.paymentMethod || p.cardType}</p> : null}
                   </td>
                   <td className="px-4 py-3 text-muted">
                     <p>{p.buyerEmail || "—"}</p>

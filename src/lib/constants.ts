@@ -35,7 +35,6 @@ export const ORDER_STATUSES: OrderStatus[] = [
 export const PAYMENT_RECORD_STATUSES: PaymentRecordStatus[] = [
   "INIT",
   "PAID",
-  "VALID",
   "FAILED",
   "CANCELLED",
   "REFUND_PENDING",
@@ -70,7 +69,6 @@ export const STATUS_BADGE_CLASSES: Record<string, string> = {
   confirmed: "bg-emerald-100 text-emerald-800 ring-emerald-200",
   paid: "bg-emerald-100 text-emerald-800 ring-emerald-200",
   PAID: "bg-emerald-100 text-emerald-800 ring-emerald-200",
-  VALID: "bg-emerald-100 text-emerald-800 ring-emerald-200",
   active: "bg-emerald-100 text-emerald-800 ring-emerald-200",
 
   pending: "bg-amber-100 text-amber-800 ring-amber-200",

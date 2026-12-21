@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { PaymentResult } from "@/components/payment/payment-result";
+import { PaymentSuccessStatus } from "@/components/payment/payment-success-status";
 
 export const metadata = { title: "Payment Successful" };
 
@@ -16,13 +17,15 @@ async function SuccessContent({
       icon={CheckCircle2}
       tone="success"
       title="Payment successful"
-      message="Your pre-order payment was received. Confirmation may take a moment while we verify the payment. You can check your order status from your dashboard."
+      message="Your pre-order payment was received. We’ll show the latest order status below as soon as it’s available."
       detail={ref ? `Reference: ${ref}` : undefined}
       actions={[
         { href: "/dashboard/user/orders", label: "View my orders" },
         { href: "/batches", label: "Browse more batches", variant: "outline" },
       ]}
-    />
+    >
+      <PaymentSuccessStatus sessionId={sp.session_id} tranId={sp.tran_id} />
+    </PaymentResult>
   );
 }
 
