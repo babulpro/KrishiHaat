@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Bot, Sparkles } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { RoleGuard } from "@/components/auth/role-guard";
@@ -25,13 +25,14 @@ function AssistantContent() {
   const [result, setResult] = useState<AiAssistantData | null>(null);
   const askMut = useAiAssistant();
 
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } =
+  const { register, handleSubmit, control, formState: { errors, isSubmitting } } =
     useForm<AiInput, unknown, AiOutput>({
       resolver: zodResolver(aiQuestionSchema),
       defaultValues: { message: "" },
     });
 
-  const messageLength = watch("message")?.length ?? 0;
+  const messageValue = useWatch({ control, name: "message" });
+  const messageLength = messageValue?.length ?? 0;
 
   const onSubmit = handleSubmit(async (values) => {
     setResult(null);

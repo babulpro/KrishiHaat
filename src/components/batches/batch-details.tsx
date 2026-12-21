@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, MapPin, Package, Truck } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export function BatchDetails() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<z.input<typeof orderSchema>, unknown, OrderValues>({
     resolver: zodResolver(orderSchema),
@@ -51,7 +51,8 @@ export function BatchDetails() {
     });
   }, [batch, user, reset]);
 
-  const qty = Number(watch("quantityKg") || 0);
+  const quantityValue = useWatch({ control, name: "quantityKg" });
+  const qty = Number(quantityValue || 0);
   const canOrder =
     !!batch &&
     batch.status === "open" &&
@@ -77,7 +78,7 @@ export function BatchDetails() {
       });
       if (!data?.checkoutUrl) throw new Error("Missing checkout URL");
       toast.success("Order created. Redirecting to secure payment...");
-      window.location.href = data.checkoutUrl;
+      window.location.assign(data.checkoutUrl);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not create order");
     }
