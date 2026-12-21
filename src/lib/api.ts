@@ -24,6 +24,7 @@ export class ApiClientError extends Error {
 }
 
 let authToken: string | null = null;
+let unauthorizedHandler: (() => void) | null = null;
 
 export function setAuthToken(token?: string | null) {
   authToken = token?.trim() ? token.trim() : null;
@@ -35,6 +36,10 @@ export function getAuthToken() {
 
 export function clearAuthToken() {
   authToken = null;
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
 }
 
 type UnknownRecord = Record<string, unknown>;
@@ -152,6 +157,10 @@ export async function request<T>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     },
   );
+
+  if (response.status === 401 && auth && authToken && unauthorizedHandler) {
+    unauthorizedHandler();
+  }
 
   return parseResponse<T>(response);
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, Loader2, LogOut, Menu, X } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -33,18 +33,25 @@ export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await logout();
       toast.success("Logged out successfully.");
       setDropdownOpen(false);
+      setMobileOpen(false);
       router.replace("/");
+      router.refresh();
     } catch {
       toast.error("Could not log out. Please try again.");
+    } finally {
+      setLoggingOut(false);
     }
   };
 
@@ -129,10 +136,15 @@ export function Navbar() {
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                    disabled={loggingOut}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <LogOut className="h-4 w-4" />
-                    Logout
+                    {loggingOut ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <LogOut className="h-4 w-4" />
+                    )}
+                    {loggingOut ? "Logging out..." : "Logout"}
                   </button>
                 </div>
               ) : null}
@@ -200,13 +212,16 @@ export function Navbar() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    void handleLogout();
-                  }}
-                  className="mt-1 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                  onClick={() => void handleLogout()}
+                  disabled={loggingOut}
+                  className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Logout
+                  {loggingOut ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <LogOut className="h-4 w-4" />
+                  )}
+                  {loggingOut ? "Logging out..." : "Logout"}
                 </button>
               </>
             ) : (

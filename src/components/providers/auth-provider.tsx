@@ -10,6 +10,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import {
   clearSession,
   readCachedToken,
@@ -19,7 +21,7 @@ import {
   signOut,
   signUpWithEmail,
 } from "@/lib/auth";
-import { setAuthToken } from "@/lib/api";
+import { setAuthToken, setUnauthorizedHandler } from "@/lib/api";
 import type { Role, User } from "@/lib/types";
 import type { LoginValues, RegisterValues } from "@/lib/validators";
 
@@ -40,10 +42,13 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const hasRestored = useRef(false);
+  const handlingUnauthorized = useRef(false);
 
   const clearLocalAuth = useCallback(() => {
     clearSession();
@@ -82,30 +87,71 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refreshSession();
   }, [refreshSession]);
 
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (handlingUnauthorized.current) return;
+      handlingUnauthorized.current = true;
+
+      void (async () => {
+        try {
+          const session = await restoreSession();
+
+          if (session) {
+            setUser(session.user);
+            setToken(session.token);
+            return;
+          }
+
+          clearLocalAuth();
+          queryClient.clear();
+
+          const path = `${window.location.pathname}${window.location.search}`;
+          if (
+            path.startsWith("/dashboard") ||
+            path === "/ai" ||
+            path.startsWith("/ai?")
+          ) {
+            router.replace(`/login?next=${encodeURIComponent(path)}`);
+          }
+        } finally {
+          handlingUnauthorized.current = false;
+        }
+      })();
+    });
+
+    return () => setUnauthorizedHandler(null);
+  }, [clearLocalAuth, queryClient, router]);
+
   const login = useCallback(
     async (values: LoginValues) => {
       const session = await signInWithEmail(values);
+      queryClient.clear();
       setUser(session.user);
       setToken(session.token);
       return session.user;
     },
-    [],
+    [queryClient],
   );
 
   const register = useCallback(
     async (values: RegisterValues) => {
       const session = await signUpWithEmail(values);
+      queryClient.clear();
       setUser(session.user);
       setToken(session.token);
       return session.user;
     },
-    [],
+    [queryClient],
   );
 
   const logout = useCallback(async () => {
-    await signOut();
-    clearLocalAuth();
-  }, [clearLocalAuth]);
+    try {
+      await signOut();
+    } finally {
+      clearLocalAuth();
+      queryClient.clear();
+    }
+  }, [clearLocalAuth, queryClient]);
 
   const googleLogin = useCallback(async (callbackURL?: string) => {
     const target =

@@ -18,7 +18,6 @@ import { Select } from "@/components/ui/select";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DISTRICTS } from "@/constants/districts";
 import { DASHBOARD_HOME, ROLE_LABELS } from "@/lib/constants";
-import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { registerSchema, type RegisterValues } from "@/lib/validators";
 
@@ -60,7 +59,7 @@ export function RegisterForm() {
 
   const handleGoogleRegister = async () => {
     try {
-      await googleLogin(env.siteUrl);
+      await googleLogin(window.location.origin);
     } catch (error) {
       toast.error(
         error instanceof Error

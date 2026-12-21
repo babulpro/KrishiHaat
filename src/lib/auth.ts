@@ -89,40 +89,45 @@ export async function restoreSession(): Promise<AuthSession | null> {
     const cached = readCachedToken();
     if (cached) setAuthToken(cached);
 
-    const session = await authRequest<SessionResponse | null>(
-      "/api/auth/get-session",
-    );
+    let token: string | null = null;
+    try {
+      const tokenResult = await authRequest<{ token: string }>(
+        "/api/auth-token",
+      );
+      token = tokenResult?.token ?? null;
+    } catch {
+      token = null;
+    }
 
-    const sessionUser = session?.user
-      ? mapSessionUser(session.user)
-      : null;
-
-    if (!sessionUser) {
+    if (!token) {
       clearSession();
       return null;
     }
 
-    const tokenResult = await authRequest<{ token: string }>(
-      "/api/auth-token",
-    );
+    applyToken(token);
 
-    if (!tokenResult?.token) {
-      clearSession();
-      return null;
-    }
-
-    applyToken(tokenResult.token);
-
-    let user = sessionUser;
+    let user: User | null = null;
 
     try {
       const profile = await apiGet<{ user: User }>("/api/users/me");
       if (profile?.user) user = profile.user;
     } catch {
-      // Session is still valid; keep the mapped BetterAuth user as fallback.
+      // Fall back to the BetterAuth session user below.
     }
 
-    return { user, token: tokenResult.token };
+    if (!user) {
+      const session = await authRequest<SessionResponse | null>(
+        "/api/auth/get-session",
+      );
+      user = session?.user ? mapSessionUser(session.user) : null;
+    }
+
+    if (!user) {
+      clearSession();
+      return null;
+    }
+
+    return { user, token };
   } catch {
     clearSession();
     return null;
@@ -173,6 +178,8 @@ export async function signOut() {
     await authRequest("/api/auth/sign-out", {
       method: "POST",
     });
+  } catch {
+    // Server session may already be gone or unreachable; local cleanup still runs.
   } finally {
     clearSession();
   }

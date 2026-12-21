@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { Loader2, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -24,14 +24,24 @@ export function DashboardShell({
   const router = useRouter();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const isActive = (href: string) => (href === pathname ? true : pathname.startsWith(href + "/"));
 
   const onLogout = async () => {
-    await logout();
-    toast.success("Logged out.");
-    router.push("/");
-    router.refresh();
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+      toast.success("Logged out.");
+      setOpen(false);
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not log out.");
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const renderNavLinks = (onClick?: () => void) => (
@@ -68,8 +78,17 @@ export function DashboardShell({
             <div className="mt-6 border-t border-border pt-4">
               <p className="px-3 text-sm font-semibold text-foreground">{user?.name}</p>
               <p className="px-3 text-xs capitalize text-muted">{user?.role}</p>
-              <button onClick={onLogout} className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-background hover:text-foreground">
-                <LogOut className="h-4 w-4" /> Logout
+              <button
+                onClick={() => void onLogout()}
+                disabled={loggingOut}
+                className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+                {loggingOut ? "Logging out..." : "Logout"}
               </button>
             </div>
           </div>
@@ -86,8 +105,17 @@ export function DashboardShell({
             <div className="mb-4 rounded-2xl border border-border bg-surface p-4 shadow-sm lg:hidden">
               <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.2em] text-muted">{title}</p>
               {renderNavLinks(() => setOpen(false))}
-              <button onClick={onLogout} className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-background">
-                <LogOut className="h-4 w-4" /> Logout
+              <button
+                onClick={() => void onLogout()}
+                disabled={loggingOut}
+                className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+                {loggingOut ? "Logging out..." : "Logout"}
               </button>
             </div>
           ) : null}
