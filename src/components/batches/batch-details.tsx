@@ -105,6 +105,12 @@ export function BatchDetails() {
   }
 
   const total = qty > 0 ? qty * batch.pricePerKg : 0;
+  const rawAddress = batch.location?.address?.trim();
+  const rawDistrict = (batch.district ?? batch.location?.district)?.trim();
+  const locationValue =
+    rawAddress && rawDistrict && !rawAddress.toLowerCase().includes(rawDistrict.toLowerCase())
+      ? `${rawAddress}, ${rawDistrict}`
+      : rawAddress || rawDistrict || "-";
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -127,7 +133,7 @@ export function BatchDetails() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Info icon={<MapPin className="h-4 w-4" />} label="Location" value={[batch.location?.address, batch.district ?? batch.location?.district].filter(Boolean).join(", ") || "—"} />
+              <Info icon={<MapPin className="h-4 w-4" />} label="Location" value={locationValue} />
               <Info icon={<CalendarDays className="h-4 w-4" />} label="Harvest date" value={formatDate(batch.harvestDate)} />
               <Info icon={<Package className="h-4 w-4" />} label="Availability" value={`${formatQuantity(batch.availableKg)} available / ${formatQuantity(batch.totalKg)} total`} />
               <Info icon={<Truck className="h-4 w-4" />} label="Delivery window" value={batch.deliveryWindow || "After harvest (operator confirms)"} />
