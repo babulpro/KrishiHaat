@@ -5,7 +5,10 @@ import type { Batch } from "@/lib/types";
 export function useBatch(id?: string) {
   return useQuery({
     queryKey: ["batches", "detail", id],
-    queryFn: () => apiGet<Batch>(`/api/batches/${id}`, { auth: false }),
+    queryFn: () =>
+      apiGet<{ batch: Batch }>(`/api/batches/${id}`, { auth: false }).then(
+        (res) => res.batch,
+      ),
     enabled: !!id,
     staleTime: 30_000,
   });

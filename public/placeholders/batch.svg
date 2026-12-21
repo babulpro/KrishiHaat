@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="KrishiHaat harvest batch placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d1fae5"/>
+      <stop offset="0.55" stop-color="#ecfdf5"/>
+      <stop offset="1" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#047857" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="985" cy="150" r="82" fill="#fde68a" opacity="0.85"/>
+  <path d="M0 620 C 220 500 360 560 560 610 C 780 665 980 540 1200 590 L1200 800 L0 800 Z" fill="url(#hill)"/>
+  <path d="M0 700 C 260 610 470 690 690 705 C 900 720 1040 670 1200 690 L1200 800 L0 800 Z" fill="#047857" opacity="0.18"/>
+  <g transform="translate(600 365)" text-anchor="middle">
+    <circle r="96" fill="#ffffff" opacity="0.82"/>
+    <path d="M0 -58 C 38 -34 48 12 18 44 C 4 58 -4 58 -18 44 C -48 12 -38 -34 0 -58 Z" fill="#059669"/>
+    <path d="M0 -42 L0 50" stroke="#065f46" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0 6 C 22 -2 34 -20 36 -38 C 14 -34 2 -18 0 6 Z" fill="#34d399"/>
+    <path d="M0 24 C -22 16 -34 -2 -36 -20 C -14 -16 -2 0 0 24 Z" fill="#34d399"/>
+    <text y="128" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" fill="#064e3b">KrishiHaat</text>
+    <text y="172" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#047857">FRESH HARVEST BATCH</text>
+  </g>
+</svg>

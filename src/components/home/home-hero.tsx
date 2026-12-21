@@ -3,33 +3,20 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Leaf, Sprout, Truck } from "lucide-react";
+import { useLatestBatches } from "@/hooks/use-batches";
+import { formatBdt, truncate } from "@/lib/utils";
+import type { CropCategory } from "@/lib/types";
 
-const featuredHarvests = [
-  {
-    name: "Alphonso Mango",
-    farm: "Green Valley Farm",
-    district: "Rajshahi",
-    kg: "120 kg left",
-    emoji: "🥭",
-    tone: "bg-amber-100 text-amber-900",
-  },
-  {
-    name: "Red Tomato",
-    farm: "Padma Farmers Group",
-    district: "Kushtia",
-    kg: "85 kg left",
-    emoji: "🍅",
-    tone: "bg-rose-100 text-rose-900",
-  },
-  {
-    name: "Fresh Honey",
-    farm: "Sunderban Bee Keepers",
-    district: "Khulna",
-    kg: "40 kg left",
-    emoji: "🍯",
-    tone: "bg-yellow-100 text-yellow-900",
-  },
-];
+const categoryVisuals: Record<CropCategory, { emoji: string; tone: string }> = {
+  Fruit: { emoji: "\u{1F96D}", tone: "bg-amber-100 text-amber-900" },
+  Vegetable: { emoji: "\u{1F345}", tone: "bg-rose-100 text-rose-900" },
+  "Rice & Grain": { emoji: "\u{1F33E}", tone: "bg-yellow-100 text-yellow-900" },
+  Fish: { emoji: "\u{1F41F}", tone: "bg-sky-100 text-sky-900" },
+  "Honey & Dairy": { emoji: "\u{1F36F}", tone: "bg-amber-100 text-amber-900" },
+  Spice: { emoji: "\u{1F336}\u{FE0F}", tone: "bg-orange-100 text-orange-900" },
+};
+
+const fallbackVisual = { emoji: "\u{1F331}", tone: "bg-emerald-100 text-forest" };
 
 const promises = [
   {
@@ -61,6 +48,8 @@ function fadeUp(delay: number, reduceMotion: boolean | null) {
 
 export function HomeHero() {
   const reduceMotion = useReducedMotion();
+  const { data, isLoading, isError } = useLatestBatches();
+  const hotBatches = (data?.batches ?? []).slice(0, 3);
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50 to-background">
@@ -138,35 +127,87 @@ export function HomeHero() {
                   Fresh from the field
                 </h2>
               </div>
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                Open now
-              </span>
+              {!isLoading && !isError && hotBatches.length > 0 ? (
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                  Open now
+                </span>
+              ) : null}
             </div>
 
             <div className="mt-6 space-y-3">
-              {featuredHarvests.map((harvest) => (
-                <div
-                  key={harvest.name}
-                  className="flex items-center gap-4 rounded-2xl border border-border p-3"
-                >
-                  <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${harvest.tone}`}
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="flex animate-pulse items-center gap-4 rounded-2xl border border-border p-3"
                   >
-                    {harvest.emoji}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-foreground">
-                      {harvest.name}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-muted">
-                      {harvest.farm} · {harvest.district}
-                    </p>
+                    <span className="h-12 w-12 shrink-0 rounded-xl bg-emerald-100" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-2/3 rounded bg-emerald-100" />
+                      <div className="h-2.5 w-1/2 rounded bg-emerald-50" />
+                    </div>
                   </div>
-                  <span className="shrink-0 text-xs font-bold text-forest">
-                    {harvest.kg}
-                  </span>
+                ))
+              ) : isError ? (
+                <div className="flex min-h-48 items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
+                  Could not load open harvests right now. Please try again shortly.
                 </div>
-              ))}
+              ) : hotBatches.length === 0 ? (
+                <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center">
+                  <p className="text-sm font-bold text-foreground">
+                    No open harvests right now
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted">
+                    Fresh batches will appear here as soon as operators publish them.
+                  </p>
+                  <Link
+                    href="/batches"
+                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-forest hover:underline"
+                  >
+                    Browse all batches <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                hotBatches.map((batch) => {
+                  const visual = batch.category
+                    ? categoryVisuals[batch.category]
+                    : fallbackVisual;
+                  const district =
+                    batch.location?.district ?? batch.district ?? "";
+
+                  return (
+                    <Link
+                      key={batch._id}
+                      href={`/batches/${batch._id}`}
+                      className="flex items-center gap-4 rounded-2xl border border-border p-3 transition hover:border-leaf/50 hover:bg-emerald-50/40"
+                    >
+                      <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${visual.tone}`}
+                      >
+                        {visual.emoji}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-foreground">
+                          {truncate(batch.title, 42)}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-muted">
+                          {[batch.farmName, district]
+                            .filter(Boolean)
+                            .join(" \u2022 ") || batch.cropName}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <span className="block text-xs font-bold text-forest">
+                          {batch.availableKg} kg left
+                        </span>
+                        <span className="block text-[11px] text-muted">
+                          {formatBdt(batch.pricePerKg)}/kg
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })
+              )}
             </div>
 
             <div className="mt-6 flex items-center gap-3 rounded-2xl bg-emerald-50 p-4">
