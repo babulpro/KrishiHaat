@@ -104,7 +104,7 @@ export function BatchDetails() {
     );
   }
 
-  const total = qty > 0 ? qty * batch.pricePerKg + (batch.deliveryCharge ?? 0) : 0;
+  const total = qty > 0 ? qty * batch.pricePerKg : 0;
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -124,7 +124,6 @@ export function BatchDetails() {
             <div>
               <p className="text-sm font-semibold text-leaf">{batch.cropName}{batch.farmName ? ` • ${batch.farmName}` : ""}</p>
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">{batch.title}</h1>
-              {batch.description ? <p className="mt-3 leading-7 text-muted">{batch.description}</p> : null}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -141,7 +140,7 @@ export function BatchDetails() {
             <p className="text-sm font-semibold text-muted">Price per kg</p>
             <p className="mt-1 text-3xl font-bold text-foreground">{formatMoney(batch.pricePerKg)}</p>
             <p className="mt-2 text-sm text-muted">
-              Min order: {formatQuantity(batch.minOrderKg)}{batch.deliveryCharge ? ` • Delivery: ${formatMoney(batch.deliveryCharge)}` : " • Delivery: TBD"}
+              Min order: {formatQuantity(batch.minOrderKg)}
             </p>
 
             {!canOrder ? (
@@ -181,7 +180,7 @@ export function BatchDetails() {
                   <span className="text-muted">Estimated total</span>
                   <span className="font-bold text-foreground">{formatMoney(total || batch.pricePerKg)}</span>
                 </div>
-                <p className="mt-1 text-xs text-muted">Includes delivery charge when set. Final amount is confirmed by backend.</p>
+                <p className="mt-1 text-xs text-muted">Final amount and delivery details are confirmed by backend.</p>
               </div>
 
               {!authLoading && !isAuthenticated ? (

@@ -9,31 +9,29 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FormError, HelperText, Label } from "@/components/ui/field";
+import { FormError, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { DISTRICTS } from "@/constants/districts";
 import { useCrops } from "@/hooks/use-crops";
 import { apiPost } from "@/lib/api";
 
-const schema = z.object({
-  cropId: z.string().min(1, "Select a crop"),
-  title: z.string().trim().min(5, "Title must be at least 5 characters"),
-  description: z.string().trim().optional(),
-  image: z.union([z.string().trim().url("Enter a valid image URL"), z.literal("")]).optional(),
-  harvestDate: z.string().min(1, "Select a harvest date"),
-  deliveryWindow: z.string().trim().optional(),
-  district: z.string().min(1, "Select a district"),
-  address: z.string().trim().min(3, "Farm address is required"),
-  totalKg: z.coerce.number().int().positive("Total kg must be greater than 0"),
-  pricePerKg: z.coerce.number().positive("Price per kg must be greater than 0"),
-  minOrderKg: z.coerce.number().int().positive("Minimum order must be greater than 0"),
-  deliveryCharge: z.coerce.number().min(0, "Delivery charge cannot be negative").default(0),
-}).refine((v) => v.minOrderKg <= v.totalKg, {
-  path: ["minOrderKg"],
-  message: "Minimum order cannot be greater than total kg",
-});
+const schema = z
+  .object({
+    cropId: z.string().min(1, "Select a crop"),
+    title: z.string().trim().min(5, "Title must be at least 5 characters"),
+    harvestDate: z.string().min(1, "Select a harvest date"),
+    deliveryWindow: z.string().trim().min(1, "Delivery window is required"),
+    district: z.string().min(1, "Select a district"),
+    address: z.string().trim().min(3, "Farm address is required"),
+    totalKg: z.coerce.number().int().positive("Total kg must be greater than 0"),
+    pricePerKg: z.coerce.number().positive("Price per kg must be greater than 0"),
+    minOrderKg: z.coerce.number().int().positive("Minimum order must be greater than 0"),
+  })
+  .refine((v) => v.minOrderKg <= v.totalKg, {
+    path: ["minOrderKg"],
+    message: "Minimum order cannot be greater than total kg",
+  });
 
 type FormInput = z.input<typeof schema>;
 type Values = z.output<typeof schema>;
@@ -46,7 +44,7 @@ export default function NewBatchPage() {
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
     resolver: zodResolver(schema),
-    defaultValues: { cropId: "", title: "", description: "", image: "", harvestDate: "", deliveryWindow: "", district: "", address: "", totalKg: 0, pricePerKg: 0, minOrderKg: 1, deliveryCharge: 0 },
+    defaultValues: { cropId: "", title: "", harvestDate: "", deliveryWindow: "", district: "", address: "", totalKg: 0, pricePerKg: 0, minOrderKg: 1 },
   });
 
   const createMut = useMutation({
@@ -63,14 +61,11 @@ export default function NewBatchPage() {
     await createMut.mutateAsync({
       cropId: v.cropId,
       title: v.title,
-      ...(v.description ? { description: v.description } : {}),
-      ...(v.image ? { image: v.image } : {}),
       pricePerKg: v.pricePerKg,
       minOrderKg: v.minOrderKg,
       totalKg: v.totalKg,
       harvestDate: v.harvestDate,
-      ...(v.deliveryWindow ? { deliveryWindow: v.deliveryWindow } : {}),
-      ...(v.deliveryCharge ? { deliveryCharge: v.deliveryCharge } : {}),
+      deliveryWindow: v.deliveryWindow,
       location: { district: v.district, address: v.address },
     });
   });
@@ -126,12 +121,6 @@ export default function NewBatchPage() {
             </div>
 
             <div>
-              <Label htmlFor="deliveryCharge">Delivery charge (BDT)</Label>
-              <Input id="deliveryCharge" type="number" min={0} step="0.01" error={!!errors.deliveryCharge} {...register("deliveryCharge")} />
-              <FormError message={errors.deliveryCharge?.message} />
-            </div>
-
-            <div>
               <Label htmlFor="district">District</Label>
               <Select id="district" error={!!errors.district} {...register("district")}>
                 <option value="">Select district</option>
@@ -141,7 +130,7 @@ export default function NewBatchPage() {
             </div>
 
             <div>
-              <Label htmlFor="deliveryWindow">Delivery window (optional)</Label>
+              <Label htmlFor="deliveryWindow">Delivery window</Label>
               <Input id="deliveryWindow" error={!!errors.deliveryWindow} {...register("deliveryWindow")} placeholder="June 12-14" />
               <FormError message={errors.deliveryWindow?.message} />
             </div>
@@ -150,19 +139,6 @@ export default function NewBatchPage() {
               <Label htmlFor="address">Farm address</Label>
               <Input id="address" error={!!errors.address} {...register("address")} placeholder="Village / area, upazila..." />
               <FormError message={errors.address?.message} />
-            </div>
-
-            <div className="sm:col-span-2">
-              <Label htmlFor="image">Image URL (optional)</Label>
-              <Input id="image" error={!!errors.image} {...register("image")} placeholder="https://..." />
-              <FormError message={errors.image?.message} />
-            </div>
-
-            <div className="sm:col-span-2">
-              <Label htmlFor="description">Description (optional)</Label>
-              <Textarea id="description" rows={4} error={!!errors.description} {...register("description")} placeholder="Describe the harvest, quality, and pickup/delivery notes..." />
-              <HelperText>Tip: include quality, variety, and harvest timing.</HelperText>
-              <FormError message={errors.description?.message} />
             </div>
 
             <div className="sm:col-span-2 flex gap-3 pt-2">

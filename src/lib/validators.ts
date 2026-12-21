@@ -57,20 +57,10 @@ export const createBatchSchema = z
   .object({
     cropId: z.string().min(1, "Select a crop"),
     title: z.string().trim().min(5, "Title must be at least 5 characters"),
-    description: z
-      .string()
-      .trim()
-      .min(10, "Description must be at least 10 characters"),
-    image: z.string().trim().url("Enter a valid image URL"),
+    harvestDate: z.string().min(1, "Select a harvest date"),
+    deliveryWindow: z.string().trim().min(1, "Delivery window is required"),
     district: z.string().min(1, "Select a district"),
     address: z.string().trim().min(3, "Farm address is required"),
-    harvestDate: z
-      .string()
-      .min(1, "Select a harvest date")
-      .refine(
-        (value) => new Date(value).getTime() > Date.now(),
-        "Harvest date must be in the future",
-      ),
     totalKg: z.coerce
       .number()
       .int("Total kg must be a whole number")
@@ -82,9 +72,6 @@ export const createBatchSchema = z
       .number()
       .int("Minimum order must be a whole number")
       .positive("Minimum order must be greater than 0"),
-    deliveryCharge: z.coerce
-      .number()
-      .min(0, "Delivery charge cannot be negative"),
   })
   .refine((values) => values.minOrderKg <= values.totalKg, {
     path: ["minOrderKg"],
