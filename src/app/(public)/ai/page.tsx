@@ -117,59 +117,67 @@ function AssistantContent() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {suggested.map((batch) => (
-                <Card key={batch.id}>
-                  <CardContent className="p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className="font-bold text-foreground">{batch.title || batch.cropName || "Harvest batch"}</h3>
-                        <p className="mt-1 text-sm text-muted">
-                          {batch.cropName || "—"}{batch.category ? ` • ${batch.category}` : ""}
-                        </p>
+                <Card
+                  key={batch.id}
+                  className="group relative transition hover:border-forest/40 hover:shadow-sm"
+                >
+                  <Link
+                    href={`/batches/${batch.id}`}
+                    aria-label={`Open ${batch.title || batch.cropName || "harvest batch"}`}
+                    className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  >
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="font-bold text-foreground group-hover:text-forest">
+                            {batch.title || batch.cropName || "Harvest batch"}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted">
+                            {batch.cropName || "—"}{batch.category ? ` • ${batch.category}` : ""}
+                          </p>
+                        </div>
+                        {batch.status ? (
+                          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold capitalize text-emerald-700">
+                            {batch.status}
+                          </span>
+                        ) : null}
                       </div>
-                      {batch.status ? (
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold capitalize text-emerald-700">
-                          {batch.status}
-                        </span>
-                      ) : null}
-                    </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                      <div>
-                        <p className="text-xs text-muted">Price</p>
-                        <p className="font-semibold text-foreground">
-                          {batch.pricePerKg !== undefined ? `${formatMoney(batch.pricePerKg)}/kg` : "—"}
-                        </p>
+                      <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <p className="text-xs text-muted">Price</p>
+                          <p className="font-semibold text-foreground">
+                            {batch.pricePerKg !== undefined ? `${formatMoney(batch.pricePerKg)}/kg` : "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted">Min order</p>
+                          <p className="font-semibold text-foreground">
+                            {batch.minOrderKg !== undefined ? formatQuantity(batch.minOrderKg) : "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted">Available</p>
+                          <p className="font-semibold text-foreground">
+                            {batch.availableKg !== undefined ? formatQuantity(batch.availableKg) : "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted">Harvest</p>
+                          <p className="font-semibold text-foreground">{formatDate(batch.harvestDate)}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs text-muted">Min order</p>
-                        <p className="font-semibold text-foreground">
-                          {batch.minOrderKg !== undefined ? formatQuantity(batch.minOrderKg) : "—"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted">Available</p>
-                        <p className="font-semibold text-foreground">
-                          {batch.availableKg !== undefined ? formatQuantity(batch.availableKg) : "—"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted">Harvest</p>
-                        <p className="font-semibold text-foreground">{formatDate(batch.harvestDate)}</p>
-                      </div>
-                    </div>
 
-                    <p className="mt-3 text-xs text-muted">
-                      {batch.district || "—"}{batch.farmName ? ` • ${batch.farmName}` : ""}
-                      {batch.deliveryWindow ? ` • ${batch.deliveryWindow}` : ""}
-                    </p>
+                      <p className="mt-3 text-xs text-muted">
+                        {batch.district || "—"}{batch.farmName ? ` • ${batch.farmName}` : ""}
+                        {batch.deliveryWindow ? ` • ${batch.deliveryWindow}` : ""}
+                      </p>
 
-                    <Link
-                      href={`/batches/${batch.id}`}
-                      className="mt-4 inline-flex text-sm font-bold text-forest hover:underline"
-                    >
-                      View batch →
-                    </Link>
-                  </CardContent>
+                      <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-forest px-3.5 py-2 text-sm font-semibold text-white transition group-hover:bg-forest/90">
+                        View batch →
+                      </span>
+                    </CardContent>
+                  </Link>
                 </Card>
               ))}
             </div>
