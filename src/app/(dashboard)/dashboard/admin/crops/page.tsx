@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { CropVisual } from "@/components/crops/crop-visual";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -14,7 +15,14 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCrops, useCreateCrop, useDeleteCrop, useUpdateCrop } from "@/hooks/use-crops";
 import { CROP_CATEGORIES } from "@/lib/constants";
+import { CROP_ICON_SUGGESTIONS, findCropIcon } from "@/lib/crop-icons";
 import type { Crop } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+const iconPickerOptions = CROP_ICON_SUGGESTIONS.filter(
+  (option, index, all) =>
+    all.findIndex((item) => item.image === option.image) === index,
+);
 
 const schema = z.object({
   name: z.string().trim().min(2, "Crop name is required"),
@@ -51,10 +59,19 @@ export default function AdminCropsPage() {
   const deleteMut = useDeleteCrop();
   const [editing, setEditing] = useState<Crop | null>(null);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
     resolver: zodResolver(schema),
     defaultValues,
   });
+
+  const nameValue = useWatch({ control, name: "name", defaultValue: "" });
+  const categoryValue = useWatch({ control, name: "category", defaultValue: "Fruit" });
+  const imageValue = useWatch({ control, name: "image", defaultValue: "" });
+  const suggestedIcon = nameValue?.trim() ? findCropIcon(nameValue) : undefined;
+
+  const applyIcon = (image: string) => {
+    setValue("image", image, { shouldDirty: true, shouldValidate: true });
+  };
 
   const startEdit = (crop: Crop) => {
     setEditing(crop);
@@ -146,9 +163,80 @@ export default function AdminCropsPage() {
                 <FormError message={errors.category?.message} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="image">Image URL</Label>
-                <Input id="image" {...register("image")} placeholder="https://..." />
+                <Label htmlFor="image">Crop icon or image URL</Label>
+                <div className="flex items-start gap-3">
+                  <CropVisual
+                    name={nameValue}
+                    category={categoryValue}
+                    image={imageValue}
+                    size="lg"
+                  />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Input id="image" {...register("image")} placeholder="Pick an icon below or paste https://..." />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {suggestedIcon && suggestedIcon.image !== imageValue ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => applyIcon(suggestedIcon.image)}
+                        >
+                          Use {suggestedIcon.label} icon
+                        </Button>
+                      ) : null}
+                      {imageValue ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => applyIcon("")}
+                        >
+                          Clear
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
                 <FormError message={errors.image?.message} />
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Suggested crop icons
+                </p>
+                <div className="grid max-h-44 grid-cols-5 gap-2 overflow-y-auto rounded-xl border border-border bg-background p-2 sm:grid-cols-6">
+                  {iconPickerOptions.map((option) => {
+                    const selected = imageValue === option.image;
+                    return (
+                      <button
+                        key={option.image}
+                        type="button"
+                        onClick={() => applyIcon(option.image)}
+                        aria-pressed={selected}
+                        title={`Use the ${option.label} icon`}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-lg border px-1 py-2 transition",
+                          selected
+                            ? "border-forest bg-forest/10 ring-2 ring-forest/20"
+                            : "border-transparent hover:border-forest/30 hover:bg-surface",
+                        )}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={option.image}
+                          alt=""
+                          loading="lazy"
+                          className="h-7 w-7"
+                        />
+                        <span className="text-[10px] font-medium leading-tight text-muted">
+                          {option.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <HelperText>
+                  Icons are saved as image URLs, so they load on every device. You can also paste your own photo URL.
+                </HelperText>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="season">Season</Label>
@@ -193,8 +281,18 @@ export default function AdminCropsPage() {
                   {crops.map((crop) => (
                     <tr key={crop._id} className="border-b border-border align-top last:border-0">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-foreground">{crop.name}</p>
-                        {crop.description ? <p className="mt-1 max-w-md text-xs text-muted line-clamp-2">{crop.description}</p> : null}
+                        <div className="flex items-start gap-3">
+                          <CropVisual
+                            name={crop.name}
+                            category={crop.category}
+                            image={crop.image}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-medium text-foreground">{crop.name}</p>
+                            {crop.description ? <p className="mt-1 max-w-md text-xs text-muted line-clamp-2">{crop.description}</p> : null}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-muted">{crop.category}</td>
                       <td className="px-4 py-3 text-muted">{crop.season || "—"}</td>
