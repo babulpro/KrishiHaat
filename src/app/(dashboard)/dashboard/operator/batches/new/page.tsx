@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BatchImageUpload } from "@/components/operator/batch-image-upload";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormError, Label } from "@/components/ui/field";
@@ -41,6 +43,8 @@ export default function NewBatchPage() {
   const qc = useQueryClient();
   const { data: cropsData, isLoading: cropsLoading } = useCrops();
   const crops = (cropsData?.crops ?? []).filter((c) => c.isActive);
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
     resolver: zodResolver(schema),
@@ -58,16 +62,21 @@ export default function NewBatchPage() {
   });
 
   const onSubmit = handleSubmit(async (v) => {
-    await createMut.mutateAsync({
-      cropId: v.cropId,
-      title: v.title,
-      pricePerKg: v.pricePerKg,
-      minOrderKg: v.minOrderKg,
-      totalKg: v.totalKg,
-      harvestDate: v.harvestDate,
-      deliveryWindow: v.deliveryWindow,
-      location: { district: v.district, address: v.address },
-    });
+    try {
+      await createMut.mutateAsync({
+        cropId: v.cropId,
+        title: v.title,
+        ...(imageUrl ? { image: imageUrl } : {}),
+        pricePerKg: v.pricePerKg,
+        minOrderKg: v.minOrderKg,
+        totalKg: v.totalKg,
+        harvestDate: v.harvestDate,
+        deliveryWindow: v.deliveryWindow,
+        location: { district: v.district, address: v.address },
+      });
+    } catch {
+      // Error toast is handled by the mutation's onError.
+    }
   });
 
   return (
@@ -85,6 +94,15 @@ export default function NewBatchPage() {
               <Label htmlFor="title">Batch title</Label>
               <Input id="title" error={!!errors.title} {...register("title")} placeholder="Premium Mango Harvest" />
               <FormError message={errors.title?.message} />
+            </div>
+
+            <div className="sm:col-span-2">
+              <BatchImageUpload
+                id="batch-image"
+                value={imageUrl}
+                onChange={setImageUrl}
+                onUploadingChange={setImageUploading}
+              />
             </div>
 
             <div>
@@ -142,7 +160,7 @@ export default function NewBatchPage() {
             </div>
 
             <div className="sm:col-span-2 flex gap-3 pt-2">
-              <Button type="submit" loading={isSubmitting || createMut.isPending}>Create batch</Button>
+              <Button type="submit" loading={isSubmitting || createMut.isPending} disabled={imageUploading}>Create batch</Button>
               <Link href="/dashboard/operator/batches"><Button type="button" variant="outline">Cancel</Button></Link>
             </div>
           </form>

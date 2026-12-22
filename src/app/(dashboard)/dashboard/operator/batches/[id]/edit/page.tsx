@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BatchImageUpload } from "@/components/operator/batch-image-upload";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -28,6 +29,7 @@ const schema = z
     totalKg: z.coerce.number().int().positive("Total kg must be greater than 0"),
     pricePerKg: z.coerce.number().positive("Price per kg must be greater than 0"),
     minOrderKg: z.coerce.number().int().positive("Minimum order must be greater than 0"),
+    image: z.string().optional(),
   })
   .refine((v) => v.minOrderKg <= v.totalKg, {
     path: ["minOrderKg"],
@@ -42,11 +44,14 @@ export default function EditBatchPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const { data: batch, isLoading, isError } = useBatch(id);
+  const [imageUploading, setImageUploading] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting } } = useForm<FormInput, unknown, Values>({
     resolver: zodResolver(schema),
-    defaultValues: { title: "", harvestDate: "", deliveryWindow: "", district: "", address: "", totalKg: 0, pricePerKg: 0, minOrderKg: 1 },
+    defaultValues: { title: "", harvestDate: "", deliveryWindow: "", district: "", address: "", totalKg: 0, pricePerKg: 0, minOrderKg: 1, image: "" },
   });
+
+  const imageUrl = useWatch({ control, name: "image", defaultValue: "" });
 
   useEffect(() => {
     if (!batch) return;
@@ -59,6 +64,7 @@ export default function EditBatchPage() {
       totalKg: batch.totalKg ?? 0,
       pricePerKg: batch.pricePerKg ?? 0,
       minOrderKg: batch.minOrderKg ?? 1,
+      image: batch.image ?? "",
     });
   }, [batch, reset]);
 
@@ -73,15 +79,22 @@ export default function EditBatchPage() {
   });
 
   const onSubmit = handleSubmit(async (v) => {
-    await saveMut.mutateAsync({
-      title: v.title,
-      pricePerKg: v.pricePerKg,
-      minOrderKg: v.minOrderKg,
-      totalKg: v.totalKg,
-      harvestDate: v.harvestDate,
-      deliveryWindow: v.deliveryWindow,
-      location: { district: v.district, address: v.address },
-    });
+    try {
+      await saveMut.mutateAsync({
+        title: v.title,
+        ...(v.image && v.image !== (batch?.image ?? "")
+          ? { image: v.image }
+          : {}),
+        pricePerKg: v.pricePerKg,
+        minOrderKg: v.minOrderKg,
+        totalKg: v.totalKg,
+        harvestDate: v.harvestDate,
+        deliveryWindow: v.deliveryWindow,
+        location: { district: v.district, address: v.address },
+      });
+    } catch {
+      // Error toast is handled by the mutation's onError.
+    }
   });
 
   if (isLoading) return <Skeleton className="h-[420px] w-full rounded-2xl" />;
@@ -103,6 +116,16 @@ export default function EditBatchPage() {
         <Card><CardContent className="p-6">
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
             <div className="sm:col-span-2"><Label htmlFor="title">Batch title</Label><Input id="title" error={!!errors.title} {...register("title")} /><FormError message={errors.title?.message} /></div>
+            <div className="sm:col-span-2">
+              <BatchImageUpload
+                id="batch-image"
+                value={imageUrl ?? ""}
+                onChange={(url) => setValue("image", url, { shouldDirty: true })}
+                onUploadingChange={setImageUploading}
+                allowRemove={false}
+                helperText="Upload a new image to replace the current one. JPG, PNG, WEBP or AVIF, up to 5 MB."
+              />
+            </div>
             <div><Label htmlFor="harvestDate">Harvest date</Label><Input id="harvestDate" type="date" error={!!errors.harvestDate} {...register("harvestDate")} /><FormError message={errors.harvestDate?.message} /></div>
             <div><Label htmlFor="deliveryWindow">Delivery window</Label><Input id="deliveryWindow" error={!!errors.deliveryWindow} {...register("deliveryWindow")} /><FormError message={errors.deliveryWindow?.message} /></div>
             <div><Label htmlFor="totalKg">Total quantity (kg)</Label><Input id="totalKg" type="number" min={1} step={1} error={!!errors.totalKg} {...register("totalKg")} /><FormError message={errors.totalKg?.message} /></div>
@@ -111,7 +134,7 @@ export default function EditBatchPage() {
             <div><Label htmlFor="district">District</Label><Select id="district" error={!!errors.district} {...register("district")}><option value="">Select district</option>{DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}</Select><FormError message={errors.district?.message} /></div>
             <div><Label htmlFor="address">Farm address</Label><Input id="address" error={!!errors.address} {...register("address")} /><FormError message={errors.address?.message} /></div>
             <div className="sm:col-span-2 text-xs text-muted">Only open batches can be edited. Total kg cannot be less than already sold quantity.</div>
-            <div className="sm:col-span-2 flex gap-3 pt-2"><Button type="submit" loading={isSubmitting || saveMut.isPending}>Save changes</Button><Link href="/dashboard/operator/batches"><Button type="button" variant="outline">Cancel</Button></Link></div>
+            <div className="sm:col-span-2 flex gap-3 pt-2"><Button type="submit" loading={isSubmitting || saveMut.isPending} disabled={imageUploading}>Save changes</Button><Link href="/dashboard/operator/batches"><Button type="button" variant="outline">Cancel</Button></Link></div>
           </form>
         </CardContent></Card>
       )}

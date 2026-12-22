@@ -30,9 +30,21 @@ Copy `.env.example` to `.env.local` and adjust values:
 ```bash
 NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your-cloud-name
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your-unsigned-preset
 ```
 
 For deployment, set `NEXT_PUBLIC_API_BASE_URL` to the deployed backend and `NEXT_PUBLIC_SITE_URL` to the frontend origin. The backend must allow the frontend origin in CORS and BetterAuth trusted origins.
+
+### Cloudinary batch images
+
+Operators upload batch images straight from the browser to Cloudinary, and the returned `secure_url` is sent to `POST /api/batches` with the batch title and other fields.
+
+1. Create an **unsigned** upload preset in Cloudinary (Settings → Upload → Upload presets).
+2. Recommended preset settings: folder `krishi-haat/batches`, max 5 MB, allowed formats `jpg, png, webp, avif`.
+3. Set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` and `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` in `.env.local` and in the Vercel project (Production, Preview, Development). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.
+
+These two values are public by design (unsigned upload). Never put the Cloudinary API secret in the frontend.
 
 ## Local setup
 
@@ -72,17 +84,17 @@ Buyer flow: browse batches → place pre-order (`POST /api/orders`) → redirect
 
 ### Operator
 
-- `/dashboard/operator` — derived overview stats from `GET /api/batches/my`
+- `/dashboard/operator` — overview stats from `GET /api/operator/stats`
 - `/dashboard/operator/batches` — list, status changes, delete
-- `/dashboard/operator/batches/new` — create batch
-- `/dashboard/operator/batches/[id]/edit` — edit open batches only
+- `/dashboard/operator/batches/new` — create batch (with Cloudinary image upload)
+- `/dashboard/operator/batches/[id]/edit` — edit open batches only (image can be replaced)
 - `/dashboard/operator/batches/[id]/orders` — orders + summary
 
 Operators must be verified by an admin before creating/managing batches.
 
 ### Admin
 
-- `/dashboard/admin` — overview
+- `/dashboard/admin` — overview stats from `GET /api/admin/stats` + paid revenue chart
 - `/dashboard/admin/users` — view users, verify/unverify operators
 - `/dashboard/admin/crops` — crop catalog CRUD (soft delete)
 - `/dashboard/admin/batches` — all batches by status
