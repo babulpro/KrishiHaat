@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import {
   AuthPageShell,
@@ -25,6 +27,11 @@ const roles = ["user", "operator"] as const;
 
 export function RegisterForm() {
   const { register: registerUser, googleLogin } = useAuth();
+  const searchParams = useSearchParams();
+  const googleErrorMessage =
+    searchParams.get("error") === "google"
+      ? "Google sign-up could not be completed. Please try again."
+      : null;
   const [created, setCreated] = useState<User | null>(null);
 
   const form = useForm<RegisterValues>({
@@ -263,6 +270,13 @@ export function RegisterForm() {
             <GoogleIcon />
             Continue with Google
           </Button>
+
+          {googleErrorMessage ? (
+            <div className="flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{googleErrorMessage}</p>
+            </div>
+          ) : null}
         </form>
         )}
       </AuthPageShell>

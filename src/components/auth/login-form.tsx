@@ -34,6 +34,10 @@ export function LoginForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const nextPath = safeNextPath(searchParams.get("next"));
+  const googleErrorMessage =
+    searchParams.get("error") === "google"
+      ? "Google sign-in could not be completed. Please try again."
+      : null;
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -166,10 +170,10 @@ export function LoginForm() {
             Continue with Google
           </Button>
 
-          {form.formState.errors.root?.message ? (
+          {googleErrorMessage || form.formState.errors.root?.message ? (
             <div className="flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{form.formState.errors.root.message}</p>
+              <p>{googleErrorMessage ?? form.formState.errors.root?.message}</p>
             </div>
           ) : null}
         </form>

@@ -186,6 +186,17 @@ export async function signOut() {
 }
 
 export async function signInWithGoogle(callbackURL: string) {
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : new URL(callbackURL).origin;
+  const errorPath =
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/register")
+      ? "/register"
+      : "/login";
+  const errorCallbackURL = `${origin}${errorPath}?error=google`;
+
   const result = await authRequest<GoogleSignInResponse>(
     "/api/auth/sign-in/social",
     {
@@ -193,6 +204,7 @@ export async function signInWithGoogle(callbackURL: string) {
       body: {
         provider: "google",
         callbackURL,
+        errorCallbackURL,
       },
     },
   );
