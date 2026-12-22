@@ -71,7 +71,10 @@ npm start
 - `/batches/[id]` — batch details and pre-order form
 - `/payment/success`, `/payment/cancel`, `/payment/fail` — Stripe return pages
 - `/about` — platform overview
-- `/login`, `/register`, `/forbidden`
+- `/login` (includes Forgot password link), `/register`
+- `/forgot-password` - request a password reset email (Resend via backend)
+- `/reset-password?token=...` - set a new password from the emailed link
+- `/forbidden`
 
 ### Buyer (`user`)
 
