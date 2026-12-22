@@ -182,22 +182,49 @@ export interface BatchOrdersData {
   summary: BatchOrdersSummary;
 }
 
+export interface StatsChartPoint {
+  label: string;
+  value: number;
+  payments?: number;
+}
+
 export interface OperatorStats {
-  totalBatches?: number;
-  openBatches?: number;
-  totalKgSold?: number;
-  totalRevenue?: number;
-  [key: string]: unknown;
+  totalBatches: number;
+  openBatches: number;
+  totalKgListed: number;
+  totalKgSold: number;
+  availableKg: number;
+  totalRevenue: number;
+  paidPaymentsCount: number;
 }
 
 export interface AdminStats {
-  totalUsers?: number;
-  totalOperators?: number;
-  pendingVerificationOperators?: number;
-  totalBatches?: number;
-  totalRevenue?: number;
-  chart?: Array<{ label: string; value: number }>;
-  [key: string]: unknown;
+  users: {
+    total: number;
+    buyers: number;
+    operators: number;
+    verifiedOperators: number;
+    pendingOperators: number;
+  };
+  crops: {
+    total: number;
+    active: number;
+  };
+  batches: {
+    total: number;
+    open: number;
+    dispatched: number;
+    delivered: number;
+    cancelled: number;
+  };
+  payments: {
+    totalPaidRevenue: number;
+    paidPaymentsCount: number;
+  };
+  chart: {
+    revenueByCrop: StatsChartPoint[];
+    revenueByMonth: StatsChartPoint[];
+  };
 }
 
 export interface AiSuggestedBatch {

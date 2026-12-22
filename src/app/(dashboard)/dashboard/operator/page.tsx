@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { useMyBatches } from "@/hooks/use-operator-batches";
+import { useOperatorStats } from "@/hooks/use-stats";
 import { STATUS_BADGE_CLASSES, statusLabel } from "@/lib/constants";
 import { formatDate, formatMoney, formatQuantity } from "@/lib/utils";
 
@@ -17,14 +18,16 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export default function OperatorDashboardPage() {
-  const { data, isLoading, isError } = useMyBatches();
-  const batches = data?.batches ?? [];
+  const batchesQuery = useMyBatches();
+  const statsQuery = useOperatorStats();
+  const batches = batchesQuery.data?.batches ?? [];
+  const stats = statsQuery.data;
+  const isLoading = batchesQuery.isLoading || statsQuery.isLoading;
+  const isError = batchesQuery.isError || statsQuery.isError;
 
-  const stats = {
-    total: batches.length,
-    open: batches.filter((b) => b.status === "open").length,
-    availableKg: batches.reduce((sum, b) => sum + (b.availableKg ?? 0), 0),
-    listedKg: batches.reduce((sum, b) => sum + (b.totalKg ?? 0), 0),
+  const retryAll = () => {
+    void batchesQuery.refetch();
+    void statsQuery.refetch();
   };
 
   const recent = batches.slice(0, 5);
@@ -56,14 +59,32 @@ export default function OperatorDashboardPage() {
           <Skeleton className="h-72 w-full rounded-2xl" />
         </div>
       ) : isError ? (
-        <EmptyState title="Could not load your overview" description="Please try again in a moment." />
+        <EmptyState
+          title="Could not load your overview"
+          description="Please try again in a moment."
+          action={
+            <button
+              type="button"
+              onClick={retryAll}
+              className="text-sm font-bold text-forest hover:underline"
+            >
+              Try again
+            </button>
+          }
+        />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label="Total batches" value={String(stats.total)} />
-            <Stat label="Open batches" value={String(stats.open)} />
-            <Stat label="Available" value={formatQuantity(stats.availableKg)} />
-            <Stat label="Total listed" value={formatQuantity(stats.listedKg)} />
+            <Stat label="Total batches" value={String(stats?.totalBatches ?? 0)} />
+            <Stat label="Open batches" value={String(stats?.openBatches ?? 0)} />
+            <Stat
+              label="Total kg sold"
+              value={formatQuantity(stats?.totalKgSold ?? 0)}
+            />
+            <Stat
+              label="Total revenue"
+              value={formatMoney(stats?.totalRevenue ?? 0)}
+            />
           </div>
 
           <div className="flex flex-wrap gap-3">

@@ -2,13 +2,9 @@
 
 import Link from "next/link";
 import { CreditCard, Layers, Sprout, Users } from "lucide-react";
+import { AdminRevenueChart } from "@/components/dashboard/admin-revenue-chart";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
-import {
-  useAdminBatches,
-  useAdminPayments,
-  useAdminUsers,
-} from "@/hooks/use-admin";
-import { useCrops } from "@/hooks/use-crops";
+import { useAdminStats } from "@/hooks/use-stats";
 import { formatMoney } from "@/lib/utils";
 
 const cards = [
@@ -48,49 +44,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export default function AdminDashboardPage() {
-  const usersQuery = useAdminUsers();
-  const batchesQuery = useAdminBatches();
-  const paymentsQuery = useAdminPayments();
-  const cropsQuery = useCrops({ isActive: true });
-
-  const isLoading =
-    usersQuery.isLoading ||
-    batchesQuery.isLoading ||
-    paymentsQuery.isLoading ||
-    cropsQuery.isLoading;
-
-  const isError =
-    usersQuery.isError ||
-    batchesQuery.isError ||
-    paymentsQuery.isError ||
-    cropsQuery.isError;
-
-  const users = usersQuery.data?.users ?? [];
-  const batches = batchesQuery.data?.batches ?? [];
-  const payments = paymentsQuery.data?.payments ?? [];
-  const crops = cropsQuery.data?.crops ?? [];
-
-  const verifiedOperators = users.filter(
-    (user) => user.role === "operator" && user.isVerified,
-  ).length;
-  const pendingOperators = users.filter(
-    (user) => user.role === "operator" && !user.isVerified,
-  ).length;
-  const openBatches = batches.filter((batch) => batch.status === "open").length;
-
-  const summary = paymentsQuery.data?.summary;
-  const paidPayments = payments.filter((payment) => payment.status === "PAID");
-  const paidRevenue =
-    summary?.totalPaidRevenue ??
-    paidPayments.reduce((sum, payment) => sum + (payment.amount ?? 0), 0);
-  const paidPaymentsCount = summary?.paidPaymentsCount ?? paidPayments.length;
-
-  const retryAll = () => {
-    void usersQuery.refetch();
-    void batchesQuery.refetch();
-    void paymentsQuery.refetch();
-    void cropsQuery.refetch();
-  };
+  const statsQuery = useAdminStats();
+  const stats = statsQuery.data;
 
   return (
     <div className="space-y-6">
@@ -101,20 +56,20 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
-      {isLoading ? (
+      {statsQuery.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <Skeleton key={index} className="h-28 w-full rounded-2xl" />
           ))}
         </div>
-      ) : isError ? (
+      ) : statsQuery.isError ? (
         <EmptyState
           title="Could not load admin stats"
           description="Please try again in a moment."
           action={
             <button
               type="button"
-              onClick={retryAll}
+              onClick={() => void statsQuery.refetch()}
               className="text-sm font-bold text-forest hover:underline"
             >
               Try again
@@ -122,19 +77,51 @@ export default function AdminDashboardPage() {
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Stat label="Total users" value={String(users.length)} />
-          <Stat label="Verified operators" value={String(verifiedOperators)} />
-          <Stat
-            label="Operators pending verification"
-            value={String(pendingOperators)}
-          />
-          <Stat label="Active crops" value={String(crops.length)} />
-          <Stat label="Total batches" value={String(batches.length)} />
-          <Stat label="Open batches" value={String(openBatches)} />
-          <Stat label="Paid revenue" value={formatMoney(paidRevenue)} />
-          <Stat label="Paid payments" value={String(paidPaymentsCount)} />
-        </div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Total users" value={String(stats?.users.total ?? 0)} />
+            <Stat
+              label="Operators"
+              value={String(stats?.users.operators ?? 0)}
+            />
+            <Stat
+              label="Operators pending verification"
+              value={String(stats?.users.pendingOperators ?? 0)}
+            />
+            <Stat label="Active crops" value={String(stats?.crops.active ?? 0)} />
+            <Stat label="Total batches" value={String(stats?.batches.total ?? 0)} />
+            <Stat label="Open batches" value={String(stats?.batches.open ?? 0)} />
+            <Stat
+              label="Paid revenue"
+              value={formatMoney(stats?.payments.totalPaidRevenue ?? 0)}
+            />
+            <Stat
+              label="Paid payments"
+              value={String(stats?.payments.paidPaymentsCount ?? 0)}
+            />
+          </div>
+
+          <div className="rounded-2xl border border-border bg-surface shadow-sm">
+            <div className="border-b border-border px-5 py-4">
+              <h2 className="text-lg font-bold text-foreground">
+                Paid revenue by crop
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Aggregated from confirmed Stripe payments across the platform.
+              </p>
+            </div>
+            <div className="p-5">
+              {stats?.chart.revenueByCrop.length ? (
+                <AdminRevenueChart data={stats.chart.revenueByCrop} />
+              ) : (
+                <EmptyState
+                  title="No paid revenue yet"
+                  description="The chart will appear after the first confirmed payment."
+                />
+              )}
+            </div>
+          </div>
+        </>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

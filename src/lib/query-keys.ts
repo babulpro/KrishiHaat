@@ -36,6 +36,11 @@ export const adminKeys = {
     ["admin", "payments", { status: status || "" }] as const,
 };
 
+export const statsKeys = {
+  operator: () => ["stats", "operator"] as const,
+  admin: () => ["stats", "admin"] as const,
+};
+
 export const userKeys = {
   me: () => ["users", "me"] as const,
 };
