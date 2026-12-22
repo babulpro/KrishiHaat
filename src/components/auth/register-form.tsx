@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -18,14 +17,15 @@ import { Select } from "@/components/ui/select";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DISTRICTS } from "@/constants/districts";
 import { DASHBOARD_HOME, ROLE_LABELS } from "@/lib/constants";
+import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { registerSchema, type RegisterValues } from "@/lib/validators";
 
 const roles = ["user", "operator"] as const;
 
 export function RegisterForm() {
-  const router = useRouter();
   const { register: registerUser, googleLogin } = useAuth();
+  const [created, setCreated] = useState<User | null>(null);
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -48,8 +48,8 @@ export function RegisterForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       const user = await registerUser(values);
-      toast.success("Your KrishiHaat account is ready.");
-      router.replace(DASHBOARD_HOME[user.role]);
+      setCreated(user);
+      toast.success(`Welcome, ${user.name}! Your account is ready.`);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not create account.",
@@ -70,10 +70,14 @@ export function RegisterForm() {
   };
 
   return (
-    <PublicOnlyRoute>
+    <PublicOnlyRoute skipRedirect={Boolean(created)}>
       <AuthPageShell
-        title="Create your account"
-        subtitle="Join as a buyer or verified farm operator to start trading direct."
+        title={created ? "Account created" : "Create your account"}
+        subtitle={
+          created
+            ? "You are signed in and the navbar now shows your account."
+            : "Join as a buyer or verified farm operator to start trading direct."
+        }
         footer={
           <>
             Already have an account?{" "}
@@ -83,6 +87,32 @@ export function RegisterForm() {
           </>
         }
       >
+        {created ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <p className="font-bold">Welcome, {created.name}!</p>
+              <p className="mt-1 text-emerald-800">
+                Your KrishiHaat account is ready. You can start right away or
+                update your profile photo later.
+              </p>
+            </div>
+            <div className="grid gap-2">
+              <Link href={DASHBOARD_HOME[created.role]}>
+                <Button className="w-full">Go to dashboard</Button>
+              </Link>
+              <Link href="/ai">
+                <Button type="button" variant="outline" className="w-full">
+                  Try the AI Assistant
+                </Button>
+              </Link>
+              <Link href="/dashboard/profile">
+                <Button type="button" variant="ghost" className="w-full">
+                  Update profile
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
           <div>
             <Label>I want to</Label>
@@ -234,6 +264,7 @@ export function RegisterForm() {
             Continue with Google
           </Button>
         </form>
+        )}
       </AuthPageShell>
     </PublicOnlyRoute>
   );

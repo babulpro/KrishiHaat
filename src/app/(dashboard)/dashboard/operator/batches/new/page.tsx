@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { BatchImageUpload } from "@/components/operator/batch-image-upload";
+import { ImageUploadField } from "@/components/uploads/image-upload-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormError, Label } from "@/components/ui/field";
@@ -97,8 +97,9 @@ export default function NewBatchPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <BatchImageUpload
+              <ImageUploadField
                 id="batch-image"
+                label="Batch image"
                 value={imageUrl}
                 onChange={setImageUrl}
                 onUploadingChange={setImageUploading}

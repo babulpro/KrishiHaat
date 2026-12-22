@@ -36,9 +36,9 @@ NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your-unsigned-preset
 
 For deployment, set `NEXT_PUBLIC_API_BASE_URL` to the deployed backend and `NEXT_PUBLIC_SITE_URL` to the frontend origin. The backend must allow the frontend origin in CORS and BetterAuth trusted origins.
 
-### Cloudinary batch images
+### Cloudinary images
 
-Operators upload batch images straight from the browser to Cloudinary, and the returned `secure_url` is sent to `POST /api/batches` with the batch title and other fields.
+Operators upload batch images and all signed-in users upload profile photos straight from the browser to Cloudinary, and the returned `secure_url` is sent to the backend (`POST /api/batches` or `PATCH /api/users/me`).
 
 1. Create an **unsigned** upload preset in Cloudinary (Settings → Upload → Upload presets).
 2. Recommended preset settings: folder `krishi-haat/batches`, max 5 MB, allowed formats `jpg, png, webp, avif`.
@@ -77,8 +77,8 @@ npm start
 
 - `/dashboard/user/orders` — pre-orders and statuses
 - `/dashboard/user/payments` — Stripe payment records
-- `/ai` — Gemini harvest assistant (buyer-only, real open-batch data)
-- `/dashboard/profile` — contact/delivery profile
+- `/ai` — Gemini harvest assistant (all signed-in roles, real open-batch data)
+- `/dashboard/profile` — contact/delivery profile and Cloudinary profile photo upload
 
 Buyer flow: browse batches → place pre-order (`POST /api/orders`) → redirect to Stripe `checkoutUrl` → return to a payment result page → webhook confirms payment.
 

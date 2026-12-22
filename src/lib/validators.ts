@@ -88,9 +88,17 @@ export const profileSchema = z.object({
     .url("Enter a valid image URL")
     .optional()
     .or(z.literal("")),
-  phone: z.string().trim().min(10, "Enter a valid phone number"),
-  district: z.string().min(1, "Select your district"),
-  address: z.string().trim().min(5, "Enter a complete address"),
+  phone: z
+    .string()
+    .trim()
+    .min(10, "Enter a valid phone number")
+    .or(z.literal("")),
+  district: z.string().or(z.literal("")),
+  address: z
+    .string()
+    .trim()
+    .min(5, "Enter a complete address")
+    .or(z.literal("")),
   farmName: z.string().trim().optional().default(""),
 });
 

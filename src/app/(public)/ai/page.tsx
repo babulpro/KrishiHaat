@@ -71,7 +71,7 @@ function AssistantContent() {
                 {...register("message")}
               />
               <FormError message={errors.message?.message} />
-              <HelperText>{messageLength}/500 characters. Buyer account required.</HelperText>
+              <HelperText>{messageLength}/500 characters. Available to every signed-in account.</HelperText>
             </div>
             <Button type="submit" loading={isSubmitting || askMut.isPending}>
               Get recommendation
@@ -182,7 +182,7 @@ function AssistantContent() {
 
 export default function AiAssistantPage() {
   return (
-    <RoleGuard roles={["user"]}>
+    <RoleGuard roles={["user", "operator", "admin"]}>
       <AssistantContent />
     </RoleGuard>
   );

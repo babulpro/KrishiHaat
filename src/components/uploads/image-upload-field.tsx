@@ -9,30 +9,59 @@ import { uploadBatchImage, validateBatchImage } from "@/lib/cloudinary";
 import { isCloudinaryConfigured } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
-interface BatchImageUploadProps {
+type UploadShape = "wide" | "avatar";
+
+interface ImageUploadFieldProps {
   id?: string;
+  label?: string;
   value: string;
   onChange: (url: string) => void;
   onUploadingChange?: (uploading: boolean) => void;
   /** Clears a selected image. Disabled when the backend cannot clear an existing image. */
   allowRemove?: boolean;
+  shape?: UploadShape;
   helperText?: string;
+  emptyTitle?: string;
+  emptyHint?: string;
 }
 
-export function BatchImageUpload({
-  id = "batch-image",
+const shapeClasses: Record<
+  UploadShape,
+  { preview: string; empty: string; icon: string }
+> = {
+  wide: {
+    preview: "h-48 w-full rounded-xl",
+    empty: "rounded-xl px-4 py-8",
+    icon: "h-6 w-6",
+  },
+  avatar: {
+    preview: "h-28 w-28 rounded-full",
+    empty: "h-28 w-28 rounded-full px-2 py-3",
+    icon: "h-5 w-5",
+  },
+};
+
+export function ImageUploadField({
+  id = "image-upload",
+  label = "Image",
   value,
   onChange,
   onUploadingChange,
   allowRemove = true,
+  shape = "wide",
   helperText = "JPG, PNG, WEBP or AVIF, up to 5 MB. Uploaded directly to Cloudinary.",
-}: BatchImageUploadProps) {
+  emptyTitle = "Click to upload or drag and drop",
+  emptyHint = "A clear photo helps buyers trust the harvest.",
+}: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const configured = isCloudinaryConfigured();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  const styles = shapeClasses[shape];
+  const isAvatar = shape === "avatar";
 
   const handleFile = async (file?: File | null) => {
     if (!file) return;
@@ -73,8 +102,8 @@ export function BatchImageUpload({
   const hasImage = Boolean(value);
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>Batch image</Label>
+    <div className={cn("space-y-2", isAvatar && "flex flex-col items-start")}>
+      <Label htmlFor={id}>{label}</Label>
       <input
         ref={inputRef}
         id={id}
@@ -93,23 +122,26 @@ export function BatchImageUpload({
           <code className="font-semibold">
             NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
           </code>{" "}
-          to enable image uploads. You can still save the batch without an image.
+          to enable image uploads. You can still save without an image.
         </p>
       ) : hasImage ? (
         <div className="space-y-3">
-          <div className="relative h-48 overflow-hidden rounded-xl border border-border bg-background">
+          <div
+            className={cn(
+              "relative overflow-hidden border border-border bg-background",
+              styles.preview,
+            )}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={value}
-              alt="Selected batch image preview"
+              alt={`${label} preview`}
               className="h-full w-full object-cover"
             />
             {uploading ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white">
-                <p className="text-xs font-semibold">
-                  Uploading… {progress}%
-                </p>
-                <div className="h-1.5 w-40 overflow-hidden rounded-full bg-white/30">
+                <p className="text-xs font-semibold">Uploading… {progress}%</p>
+                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/30">
                   <div
                     className="h-full rounded-full bg-white transition-[width]"
                     style={{ width: `${progress}%` }}
@@ -128,7 +160,7 @@ export function BatchImageUpload({
               onClick={openPicker}
             >
               <Upload className="h-4 w-4" />
-              Replace image
+              {isAvatar ? "Replace photo" : "Replace image"}
             </Button>
             {allowRemove ? (
               <Button
@@ -159,7 +191,8 @@ export function BatchImageUpload({
             void handleFile(event.dataTransfer.files?.[0]);
           }}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition",
+            "flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed text-center transition",
+            styles.empty,
             dragging
               ? "border-forest bg-forest/5"
               : "border-border bg-background hover:border-forest/40",
@@ -168,11 +201,11 @@ export function BatchImageUpload({
         >
           {uploading ? (
             <>
-              <Upload className="h-6 w-6 animate-pulse text-forest" />
-              <p className="text-sm font-semibold text-foreground">
+              <Upload className={cn(styles.icon, "animate-pulse text-forest")} />
+              <p className="text-xs font-semibold text-foreground">
                 Uploading… {progress}%
               </p>
-              <div className="h-1.5 w-40 overflow-hidden rounded-full bg-border">
+              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-border">
                 <div
                   className="h-full rounded-full bg-forest transition-[width]"
                   style={{ width: `${progress}%` }}
@@ -181,13 +214,19 @@ export function BatchImageUpload({
             </>
           ) : (
             <>
-              <ImagePlus className="h-6 w-6 text-forest" />
-              <p className="text-sm font-semibold text-foreground">
-                Click to upload or drag and drop
-              </p>
-              <p className="text-xs text-muted">
-                A clear photo of the harvest helps buyers trust the batch.
-              </p>
+              <ImagePlus className={cn(styles.icon, "text-forest")} />
+              {isAvatar ? (
+                <p className="text-[11px] font-semibold text-foreground">
+                  Upload
+                </p>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold text-foreground">
+                    {emptyTitle}
+                  </p>
+                  <p className="text-xs text-muted">{emptyHint}</p>
+                </>
+              )}
             </>
           )}
         </label>

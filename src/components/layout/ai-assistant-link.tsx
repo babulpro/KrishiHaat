@@ -16,13 +16,11 @@ export function AiAssistantLink({
 }: AiAssistantLinkProps) {
   const { user } = useAuth();
 
-  if (user && user.role !== "user") return null;
-
   return (
     <Link
       href="/ai"
       aria-current={active ? "page" : undefined}
-      title={user ? undefined : "Buyer account required"}
+      title={user ? undefined : "Sign in to use the AI Assistant"}
       onClick={onClick}
       className={className}
     >

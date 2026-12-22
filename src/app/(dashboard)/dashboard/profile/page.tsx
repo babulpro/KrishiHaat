@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LayoutGrid, UserRound } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { ImageUploadField } from "@/components/uploads/image-upload-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -30,7 +31,7 @@ function ProfileContent() {
   const { data: profile, isLoading, isError } = useProfile();
   const updateMut = useUpdateProfile();
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
+  const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting } } =
     useForm<ProfileInput, unknown, ProfileOutput>({
       resolver: zodResolver(profileSchema),
       defaultValues: {
@@ -42,6 +43,9 @@ function ProfileContent() {
         farmName: user?.farmName ?? "",
       },
     });
+
+  const [imageUploading, setImageUploading] = useState(false);
+  const imageValue = useWatch({ control, name: "image", defaultValue: "" });
 
   useEffect(() => {
     if (!profile) return;
@@ -67,10 +71,10 @@ function ProfileContent() {
   const onSubmit = handleSubmit(async (values) => {
     const payload: ProfileUpdate = {
       name: values.name,
-      phone: values.phone,
-      district: values.district,
-      address: values.address,
       ...(values.image ? { image: values.image } : {}),
+      ...(values.phone ? { phone: values.phone } : {}),
+      ...(values.district ? { district: values.district } : {}),
+      ...(values.address ? { address: values.address } : {}),
       ...(values.farmName.trim() ? { farmName: values.farmName.trim() } : {}),
     };
 
@@ -134,6 +138,24 @@ function ProfileContent() {
           <Card>
             <CardContent className="p-5 sm:p-6">
               <form onSubmit={onSubmit} className="grid gap-5 md:grid-cols-2">
+                <div className="md:col-span-2">
+                  <ImageUploadField
+                    id="profile-image"
+                    label="Profile photo"
+                    shape="avatar"
+                    value={imageValue ?? ""}
+                    onChange={(url) =>
+                      setValue("image", url, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                    onUploadingChange={setImageUploading}
+                    allowRemove={false}
+                    helperText="Upload a new photo to replace your current avatar. JPG, PNG, WEBP or AVIF, up to 5 MB."
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="name">Full name</Label>
                   <Input id="name" {...register("name")} />
@@ -157,13 +179,6 @@ function ProfileContent() {
                   <FormError message={errors.district?.message} />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="image">Avatar URL</Label>
-                  <Input id="image" {...register("image")} placeholder="https://..." />
-                  <FormError message={errors.image?.message} />
-                  <HelperText>Optional. Leave blank to use your current avatar.</HelperText>
-                </div>
-
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="address">Address</Label>
                   <Textarea id="address" rows={2} {...register("address")} />
@@ -177,7 +192,7 @@ function ProfileContent() {
                 </div>
 
                 <div className="md:col-span-2">
-                  <Button type="submit" loading={isSubmitting || updateMut.isPending}>
+                  <Button type="submit" loading={isSubmitting || updateMut.isPending} disabled={imageUploading}>
                     Save changes
                   </Button>
                 </div>
