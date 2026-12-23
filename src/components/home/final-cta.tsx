@@ -27,7 +27,7 @@ export function FinalCta() {
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:justify-center">
               <Link
                 href="/batches"
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-forest transition hover:bg-emerald-50 sm:w-auto"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-[#14532d] transition hover:bg-[#f0fdf4] sm:w-auto"
               >
                 Browse Harvests
                 <ArrowRight className="h-4 w-4" />

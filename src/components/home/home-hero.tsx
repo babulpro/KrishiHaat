@@ -218,7 +218,7 @@ export function HomeHero() {
             </div>
           </div>
 
-          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl bg-harvest px-4 py-3 text-sm font-bold text-white shadow-lg sm:block">
+          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl bg-harvest px-4 py-3 text-sm font-bold text-[#2b1a00] shadow-lg sm:block">
             Fair prices, always.
           </div>
         </motion.div>

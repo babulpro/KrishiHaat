@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Loader2, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 
@@ -73,10 +74,13 @@ export function DashboardShell({
     <div className="min-h-screen bg-background">
       <div className="mx-auto flex max-w-7xl gap-6 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
         <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-6 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+          <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-sm">
             <BrandLogo className="mb-6" />
             <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.2em] text-muted">{title}</p>
             {renderNavLinks()}
+            <div className="mt-4 border-t border-border pt-4">
+              <ThemeSwitcher variant="inline" />
+            </div>
             <div className="mt-6 border-t border-border pt-4">
               <p className="px-3 text-sm font-semibold text-foreground">{user?.name}</p>
               <p className="px-3 text-xs capitalize text-muted">{user?.role}</p>
@@ -135,6 +139,9 @@ export function DashboardShell({
               ) : null}
               <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{title}</p>
               {renderNavLinks(() => setOpen(false))}
+              <div className="mt-3">
+                <ThemeSwitcher variant="inline" />
+              </div>
               <button
                 onClick={() => void onLogout()}
                 disabled={loggingOut}

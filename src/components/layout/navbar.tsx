@@ -7,6 +7,7 @@ import { ChevronDown, Loader2, LogOut, Menu, X } from "lucide-react";
 import { toast } from "sonner";
 import { AiAssistantLink } from "@/components/layout/ai-assistant-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DASHBOARD_HOME, ROLE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeSwitcher className="hidden md:block" />
           {isAuthenticated && user ? (
             <div className="relative hidden md:block">
               <button
@@ -261,6 +263,10 @@ export function Navbar() {
                 </Link>
               ),
             )}
+
+            <div className="my-2 border-t border-border pt-3">
+              <ThemeSwitcher variant="inline" />
+            </div>
 
             {isAuthenticated && user ? (
               <>

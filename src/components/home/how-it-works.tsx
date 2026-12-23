@@ -59,7 +59,7 @@ export function HowItWorks() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-forest">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-sm font-extrabold text-border">
+                  <span className="text-sm font-extrabold text-forest/20">
                     {step.number}
                   </span>
                 </div>

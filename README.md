@@ -76,6 +76,7 @@ All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
 - 🌾 **Operator workspace** — create batches with browser-to-Cloudinary image uploads, edit open batches, change batch status, delete with confirmation, and inspect per-batch orders.
 - 🧑‍💼 **Admin console** — overview stats, paid-revenue chart (Recharts), user management, crop catalog CRUD, all-batches view, and payment records.
 - 🤖 **AI harvest assistant** — Gemini-powered chat that understands real open batches and returns structured suggestion cards with links to matching batches.
+- 🎨 **Day / Night / Custom themes** — switch between light and dark mode, or build a custom palette with presets or your own accent and background colors. Saved per browser and applied instantly.
 - 📱 **Mobile-first responsiveness** — mobile menus, card layouts replacing cramped tables, bottom-sheet modals, large touch targets, and zero horizontal overflow down to 320px.
 - 🎨 **Polished UI** — animated landing sections (Framer Motion), skeleton loaders, empty states, confirmation dialogs, and toast notifications.
 
