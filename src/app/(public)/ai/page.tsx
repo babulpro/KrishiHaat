@@ -47,19 +47,19 @@ function AssistantContent() {
   const suggested = result?.suggestedBatches ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:space-y-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-forest/10 text-forest">
           <Sparkles className="h-6 w-6" />
         </div>
-        <h1 className="mt-4 text-3xl font-bold text-foreground">Harvest Assistant</h1>
+        <h1 className="mt-4 text-2xl font-bold text-foreground sm:text-3xl">Harvest Assistant</h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-muted">
           Ask for harvest recommendations in plain language. The assistant checks real open batches and suggests the closest matches.
         </p>
       </div>
 
       <Card>
-        <CardContent className="p-5 sm:p-6">
+        <CardContent className="p-4 sm:p-6">
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="message">What are you looking for?</Label>
@@ -73,7 +73,7 @@ function AssistantContent() {
               <FormError message={errors.message?.message} />
               <HelperText>{messageLength}/500 characters. Available to every signed-in account.</HelperText>
             </div>
-            <Button type="submit" loading={isSubmitting || askMut.isPending}>
+            <Button type="submit" className="w-full sm:w-auto" loading={isSubmitting || askMut.isPending}>
               Get recommendation
             </Button>
           </form>
@@ -92,14 +92,14 @@ function AssistantContent() {
         />
       ) : (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+          <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6">
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf/10 text-leaf">
                 <Bot className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-bold text-foreground">Assistant reply</h2>
-                <p className="mt-2 whitespace-pre-line text-sm leading-7 text-foreground/90">{result.reply}</p>
+                <p className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-foreground/90">{result.reply}</p>
                 {typeof result.totalOpenBatchesConsidered === "number" ? (
                   <p className="mt-3 text-xs text-muted">
                     Checked {result.totalOpenBatchesConsidered} open batches.
@@ -126,10 +126,10 @@ function AssistantContent() {
                     aria-label={`Open ${batch.title || batch.cropName || "harvest batch"}`}
                     className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                   >
-                    <CardContent className="p-5">
+                    <CardContent className="p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-bold text-foreground group-hover:text-forest">
+                        <div className="min-w-0">
+                          <h3 className="break-words font-bold text-foreground group-hover:text-forest">
                             {batch.title || batch.cropName || "Harvest batch"}
                           </h3>
                           <p className="mt-1 text-sm text-muted">
@@ -168,7 +168,7 @@ function AssistantContent() {
                         </div>
                       </div>
 
-                      <p className="mt-3 text-xs text-muted">
+                      <p className="mt-3 break-words text-xs text-muted">
                         {batch.district || "—"}{batch.farmName ? ` • ${batch.farmName}` : ""}
                         {batch.deliveryWindow ? ` • ${batch.deliveryWindow}` : ""}
                       </p>

@@ -40,6 +40,7 @@ export function ConfirmDialog({
             variant="outline"
             onClick={onClose}
             disabled={loading}
+            className="w-full sm:w-auto"
           >
             {cancelLabel}
           </Button>
@@ -48,6 +49,7 @@ export function ConfirmDialog({
             variant={destructive ? "danger" : "primary"}
             onClick={onConfirm}
             loading={loading}
+            className="w-full sm:w-auto"
           >
             {confirmLabel}
           </Button>

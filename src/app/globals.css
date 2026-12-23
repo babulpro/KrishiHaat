@@ -25,12 +25,35 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+video {
+  max-width: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+/* Keep decorative blurs from creating horizontal scroll on small screens. */
+main,
+header,
+footer {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  /* iOS zooms into inputs with font-size below 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 ::selection {

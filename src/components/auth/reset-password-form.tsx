@@ -66,7 +66,7 @@ export function ResetPasswordForm() {
       footer={
         <>
           Back to{" "}
-          <Link href="/login" className="font-bold text-forest hover:underline">
+          <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-forest hover:underline">
             Login
           </Link>
         </>
@@ -81,7 +81,7 @@ export function ResetPasswordForm() {
               security.
             </p>
           </div>
-          <Link href="/login">
+          <Link href="/login" className="block">
             <Button type="button" className="w-full">
               Go to login
             </Button>
@@ -96,14 +96,14 @@ export function ResetPasswordForm() {
               one to continue.
             </p>
           </div>
-          <Link href="/forgot-password">
+          <Link href="/forgot-password" className="block">
             <Button type="button" className="w-full">
               Request a new reset link
             </Button>
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} className="space-y-4 sm:space-y-5" noValidate>
           <div>
             <Label htmlFor="newPassword">New password</Label>
             <Input

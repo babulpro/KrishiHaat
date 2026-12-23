@@ -61,7 +61,7 @@ export function PaymentSuccessStatus({
       <p className="mt-5 text-sm text-muted">
         <Link
           href="/login?next=/payment/success"
-          className="font-bold text-forest hover:underline"
+          className="inline-flex min-h-11 items-center font-bold text-forest hover:underline"
         >
           Log in
         </Link>{" "}

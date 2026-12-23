@@ -75,20 +75,20 @@ export function BatchesBrowser() {
     }, []);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
       <div className="max-w-2xl">
         <p className="text-sm font-bold uppercase tracking-[0.25em] text-leaf">
           Harvest marketplace
         </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
           Browse open harvest batches
         </h1>
-        <p className="mt-4 text-base leading-7 text-muted">
+        <p className="mt-3 text-sm leading-7 text-muted sm:mt-4 sm:text-base">
           Search and filter fresh batches posted by verified farmer groups.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm md:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-surface p-3 shadow-sm sm:mt-8 sm:p-4 md:grid-cols-2 xl:grid-cols-5">
         <label className="relative xl:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <Input
@@ -123,25 +123,25 @@ export function BatchesBrowser() {
       </div>
 
       {isLoading ? (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:mt-8 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 9 }).map((_, i) => (
-            <Skeleton key={i} className="h-[420px] rounded-2xl" />
+            <Skeleton key={i} className="h-[380px] rounded-2xl sm:h-[420px]" />
           ))}
         </div>
       ) : isError ? (
         <EmptyState
-          className="mt-8"
+          className="mt-6 sm:mt-8"
           title="Could not load batches"
           description="Please try again in a moment."
         />
       ) : batches.length === 0 ? (
         <EmptyState
-          className="mt-8"
+          className="mt-6 sm:mt-8"
           title="No batches match your filters"
           description="Try a different search, category, district, or sort."
         />
       ) : (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:mt-8 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
           {batches.map((batch) => (
             <BatchCard key={batch._id} batch={batch} />
           ))}
@@ -149,18 +149,19 @@ export function BatchesBrowser() {
       )}
 
       {!isLoading && !isError && totalPages > 1 ? (
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-          <Button variant="outline" disabled={page <= 1} onClick={() => pushParams({ page: String(page - 1) })}>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-1.5 sm:mt-10 sm:gap-2">
+          <Button variant="outline" size="sm" className="px-3" disabled={page <= 1} onClick={() => pushParams({ page: String(page - 1) })}>
             Previous
           </Button>
           {pages.map((p, i) =>
             p === -1 ? (
-              <span key={`e-${i}`} className="px-2 text-muted">…</span>
+              <span key={`e-${i}`} className="px-1 text-muted sm:px-2">…</span>
             ) : (
               <button
                 key={p}
                 onClick={() => pushParams({ page: String(p) })}
-                className={`h-10 min-w-10 rounded-xl px-3 text-sm font-semibold ${
+                aria-current={p === page ? "page" : undefined}
+                className={`h-10 min-w-10 rounded-xl px-2.5 text-sm font-semibold sm:px-3 ${
                   p === page
                     ? "bg-forest text-white"
                     : "border border-border bg-surface text-foreground hover:bg-background"
@@ -170,7 +171,7 @@ export function BatchesBrowser() {
               </button>
             ),
           )}
-          <Button variant="outline" disabled={page >= totalPages} onClick={() => pushParams({ page: String(page + 1) })}>
+          <Button variant="outline" size="sm" className="px-3" disabled={page >= totalPages} onClick={() => pushParams({ page: String(page + 1) })}>
             Next
           </Button>
         </div>

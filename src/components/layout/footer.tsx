@@ -68,9 +68,9 @@ export async function Footer() {
 
   return (
     <footer className="border-t border-border bg-forest text-emerald-50">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-10">
+          <div className="col-span-2 md:col-span-1">
             <div className="[&_span]:text-white [&_span]:font-extrabold">
               <BrandLogo />
             </div>
@@ -84,13 +84,13 @@ export async function Footer() {
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">
               Quick Links
             </h3>
-            <ul className="mt-4 space-y-2 text-sm text-emerald-100/80">
+            <ul className="mt-3 space-y-1 text-sm text-emerald-100/80">
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   {link.href === "/ai" ? (
-                    <AiAssistantLink className="hover:text-white" />
+                    <AiAssistantLink className="inline-flex min-h-10 items-center hover:text-white" />
                   ) : (
-                    <Link href={link.href} className="hover:text-white">
+                    <Link href={link.href} className="inline-flex min-h-10 items-center hover:text-white">
                       {link.label}
                     </Link>
                   )}
@@ -103,12 +103,12 @@ export async function Footer() {
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">
               Crop Categories
             </h3>
-            <ul className="mt-4 space-y-2 text-sm text-emerald-100/80">
+            <ul className="mt-3 space-y-1 text-sm text-emerald-100/80">
               {CROP_CATEGORIES.map((category) => (
                 <li key={category}>
                   <Link
                     href={`/batches?category=${encodeURIComponent(category)}`}
-                    className="hover:text-white"
+                    className="inline-flex min-h-10 items-center hover:text-white"
                   >
                     {category}
                   </Link>
@@ -117,7 +117,7 @@ export async function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 border-t border-white/10 pt-8 md:col-span-1 md:border-0 md:pt-0">
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">
               Contact
             </h3>
@@ -142,7 +142,7 @@ export async function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="X"
-                className="rounded-lg border border-white/20 p-2 hover:bg-white/10"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 hover:bg-white/10"
               >
                 <XIcon />
               </a>
@@ -151,7 +151,7 @@ export async function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="rounded-lg border border-white/20 p-2 hover:bg-white/10"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 hover:bg-white/10"
               >
                 <FacebookIcon />
               </a>
@@ -160,7 +160,7 @@ export async function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="rounded-lg border border-white/20 p-2 hover:bg-white/10"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 hover:bg-white/10"
               >
                 <InstagramIcon />
               </a>
@@ -168,7 +168,7 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-emerald-100/70 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-emerald-100/70 sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} KrishiHaat. All rights reserved.</p>
           <p>Grown with care, delivered with trust.</p>
         </div>

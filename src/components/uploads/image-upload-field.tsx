@@ -30,8 +30,8 @@ const shapeClasses: Record<
   { preview: string; empty: string; icon: string }
 > = {
   wide: {
-    preview: "h-48 w-full rounded-xl",
-    empty: "rounded-xl px-4 py-8",
+    preview: "h-44 w-full rounded-xl sm:h-48",
+    empty: "rounded-xl px-4 py-6 sm:py-8",
     icon: "h-6 w-6",
   },
   avatar: {

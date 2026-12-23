@@ -86,15 +86,15 @@ export function BatchDetails() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <Skeleton className="h-[420px] w-full rounded-2xl" />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <Skeleton className="h-72 w-full rounded-2xl sm:h-96 lg:h-[420px]" />
       </div>
     );
   }
 
   if (isError || !batch) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <EmptyState
           title="Batch not found"
           description="This harvest batch may have been removed or the link is invalid."
@@ -113,23 +113,23 @@ export function BatchDetails() {
       : rawAddress || rawDistrict || "-";
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <Link href="/batches" className="text-sm font-semibold text-forest hover:underline">← Back to batches</Link>
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+      <Link href="/batches" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">← Back to batches</Link>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-2">
+      <div className="mt-4 grid gap-6 sm:mt-6 lg:grid-cols-2 lg:gap-8">
         <div>
           <div className="overflow-hidden rounded-2xl border border-border bg-emerald-50">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={batch.image || "/placeholders/batch.svg"} alt={batch.title} className="h-[420px] w-full object-cover" />
+            <img src={batch.image || "/placeholders/batch.svg"} alt={batch.title} className="h-64 w-full object-cover sm:h-80 lg:h-[420px]" />
           </div>
-          <div className="mt-6 space-y-4">
+          <div className="mt-5 space-y-4 sm:mt-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-forest">{batch.category ?? batch.cropName}</span>
               <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-700">{batch.status}</span>
             </div>
             <div>
               <p className="text-sm font-semibold text-leaf">{batch.cropName}{batch.farmName ? ` • ${batch.farmName}` : ""}</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">{batch.title}</h1>
+              <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{batch.title}</h1>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -142,9 +142,9 @@ export function BatchDetails() {
         </div>
 
         <Card className="h-fit">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <p className="text-sm font-semibold text-muted">Price per kg</p>
-            <p className="mt-1 text-3xl font-bold text-foreground">{formatMoney(batch.pricePerKg)}</p>
+            <p className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{formatMoney(batch.pricePerKg)}</p>
             <p className="mt-2 text-sm text-muted">
               Min order: {formatQuantity(batch.minOrderKg)}
             </p>
@@ -181,8 +181,8 @@ export function BatchDetails() {
                 <FormError message={errors.address?.message} />
               </div>
 
-              <div className="rounded-xl bg-background p-4 text-sm">
-                <div className="flex items-center justify-between">
+              <div className="rounded-xl bg-background p-3 text-sm sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-muted">Estimated total</span>
                   <span className="font-bold text-foreground">{formatMoney(total || batch.pricePerKg)}</span>
                 </div>
@@ -212,9 +212,9 @@ export function BatchDetails() {
 
 function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="rounded-xl border border-border bg-surface p-3 sm:p-4">
       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted">{icon}{label}</div>
-      <p className="mt-2 text-sm font-medium text-foreground">{value}</p>
+      <p className="mt-2 break-words text-sm font-medium text-foreground">{value}</p>
     </div>
   );
 }

@@ -93,25 +93,25 @@ function ProfileContent() {
     <DashboardShell title="Profile" nav={nav}>
       <div className="space-y-5">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Your profile</h1>
+          <h1 className="text-xl font-bold text-foreground sm:text-2xl">Your profile</h1>
           <p className="mt-1 text-sm text-muted">
             Update your contact details and delivery information.
           </p>
         </div>
 
         {displayUser ? (
-          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5 lg:grid-cols-4">
+            <div className="col-span-2 min-w-0 sm:col-span-2 lg:col-span-1">
               <p className="text-xs uppercase tracking-wide text-muted">Email</p>
-              <p className="mt-1 text-sm font-medium text-foreground">{displayUser.email}</p>
+              <p className="mt-1 break-all text-sm font-medium text-foreground">{displayUser.email}</p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs uppercase tracking-wide text-muted">Role</p>
               <p className="mt-1 text-sm font-medium text-foreground">
                 {ROLE_LABELS[displayUser.role] ?? displayUser.role}
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs uppercase tracking-wide text-muted">Verification</p>
               <p className="mt-1 text-sm font-medium text-foreground">
                 {displayUser.role === "operator"
@@ -121,7 +121,7 @@ function ProfileContent() {
                   : "—"}
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs uppercase tracking-wide text-muted">Joined</p>
               <p className="mt-1 text-sm font-medium text-foreground">{formatDate(displayUser.createdAt)}</p>
             </div>
@@ -136,8 +136,8 @@ function ProfileContent() {
           <EmptyState title="Could not load your profile" description="Please try again in a moment." />
         ) : (
           <Card>
-            <CardContent className="p-5 sm:p-6">
-              <form onSubmit={onSubmit} className="grid gap-5 md:grid-cols-2">
+            <CardContent className="p-4 sm:p-6">
+              <form onSubmit={onSubmit} className="grid gap-4 sm:gap-5 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <ImageUploadField
                     id="profile-image"
@@ -192,7 +192,7 @@ function ProfileContent() {
                 </div>
 
                 <div className="md:col-span-2">
-                  <Button type="submit" loading={isSubmitting || updateMut.isPending} disabled={imageUploading}>
+                  <Button type="submit" className="w-full sm:w-auto" loading={isSubmitting || updateMut.isPending} disabled={imageUploading}>
                     Save changes
                   </Button>
                 </div>

@@ -138,15 +138,15 @@ export default function AdminCropsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Crops</h1>
+        <h1 className="text-xl font-bold text-foreground sm:text-2xl">Crops</h1>
         <p className="mt-1 text-sm text-muted">Manage the crop catalog used by operators when creating batches.</p>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)] xl:gap-6">
         <Card>
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-foreground">{editing ? "Edit crop" : "Create crop"}</h2>
+              <h2 className="text-base font-semibold text-foreground sm:text-lg">{editing ? "Edit crop" : "Create crop"}</h2>
               {editing ? <Button variant="ghost" size="sm" onClick={cancelEdit}>Cancel</Button> : null}
             </div>
             <form onSubmit={onSubmit} className="mt-4 space-y-4">
@@ -203,7 +203,7 @@ export default function AdminCropsPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Suggested crop icons
                 </p>
-                <div className="grid max-h-44 grid-cols-5 gap-2 overflow-y-auto rounded-xl border border-border bg-background p-2 sm:grid-cols-6">
+                <div className="grid max-h-44 grid-cols-4 gap-2 overflow-y-auto rounded-xl border border-border bg-background p-2 min-[420px]:grid-cols-5 sm:grid-cols-6">
                   {iconPickerOptions.map((option) => {
                     const selected = imageValue === option.image;
                     return (
@@ -246,8 +246,8 @@ export default function AdminCropsPage() {
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" rows={3} {...register("description")} />
               </div>
-              <label className="flex items-center gap-2 text-sm text-foreground">
-                <input type="checkbox" className="h-4 w-4 rounded border-border" {...register("isActive")} />
+              <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
+                <input type="checkbox" className="h-5 w-5 rounded border-border accent-forest" {...register("isActive")} />
                 Active (visible for operators)
               </label>
               <HelperText>Delete uses the backend soft-delete and marks the crop inactive.</HelperText>
@@ -258,70 +258,115 @@ export default function AdminCropsPage() {
           </CardContent>
         </Card>
 
-        <div>
+        <div className="min-w-0">
           {isLoading ? (
-            <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}</div>
+            <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}</div>
           ) : isError ? (
             <EmptyState title="Could not load crops" description="Please try again in a moment." />
           ) : crops.length === 0 ? (
             <EmptyState title="No crops yet" description="Create the first crop so operators can list batches." />
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-sm">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted">
-                  <tr>
-                    <th className="px-4 py-3">Crop</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Season</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {crops.map((crop) => (
-                    <tr key={crop._id} className="border-b border-border align-top last:border-0">
-                      <td className="px-4 py-3">
-                        <div className="flex items-start gap-3">
-                          <CropVisual
-                            name={crop.name}
-                            category={crop.category}
-                            image={crop.image}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <p className="font-medium text-foreground">{crop.name}</p>
-                            {crop.description ? <p className="mt-1 max-w-md text-xs text-muted line-clamp-2">{crop.description}</p> : null}
-                          </div>
+            <>
+              <div className="space-y-3 md:hidden">
+                {crops.map((crop) => (
+                  <div key={crop._id} className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+                    <div className="flex items-start gap-3">
+                      <CropVisual
+                        name={crop.name}
+                        category={crop.category}
+                        image={crop.image}
+                        size="sm"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="break-words font-bold text-foreground">{crop.name}</p>
+                          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${crop.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>
+                            {crop.isActive ? "Active" : "Inactive"}
+                          </span>
                         </div>
-                      </td>
-                      <td className="px-4 py-3 text-muted">{crop.category}</td>
-                      <td className="px-4 py-3 text-muted">{crop.season || "—"}</td>
-                      <td className="px-4 py-3">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${crop.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>
-                          {crop.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-2">
-                          <Button variant="outline" size="sm" onClick={() => startEdit(crop)} disabled={busy}>Edit</Button>
-                          {crop.isActive ? (
-                            <Button variant="ghost" size="sm" onClick={() => onDelete(crop)} disabled={busy}
-                              loading={deleteMut.isPending && deleteMut.variables === crop._id}>
-                              Deactivate
-                            </Button>
-                          ) : (
-                            <Button variant="primary" size="sm" onClick={() => onReactivate(crop)} disabled={busy}
-                              loading={updateMut.isPending && updateMut.variables?.id === crop._id}>
-                              Reactivate
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+                        <p className="mt-1 text-xs text-muted">
+                          {crop.category}{crop.season ? ` · ${crop.season}` : ""}
+                        </p>
+                        {crop.description ? (
+                          <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted">{crop.description}</p>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <Button variant="outline" size="sm" className="w-full" onClick={() => startEdit(crop)} disabled={busy}>Edit</Button>
+                      {crop.isActive ? (
+                        <Button variant="ghost" size="sm" className="w-full" onClick={() => onDelete(crop)} disabled={busy}
+                          loading={deleteMut.isPending && deleteMut.variables === crop._id}>
+                          Deactivate
+                        </Button>
+                      ) : (
+                        <Button variant="primary" size="sm" className="w-full" onClick={() => onReactivate(crop)} disabled={busy}
+                          loading={updateMut.isPending && updateMut.variables?.id === crop._id}>
+                          Reactivate
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-sm md:block">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted">
+                    <tr>
+                      <th className="px-4 py-3">Crop</th>
+                      <th className="px-4 py-3">Category</th>
+                      <th className="px-4 py-3">Season</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {crops.map((crop) => (
+                      <tr key={crop._id} className="border-b border-border align-top last:border-0">
+                        <td className="px-4 py-3">
+                          <div className="flex items-start gap-3">
+                            <CropVisual
+                              name={crop.name}
+                              category={crop.category}
+                              image={crop.image}
+                              size="sm"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-medium text-foreground">{crop.name}</p>
+                              {crop.description ? <p className="mt-1 max-w-md text-xs text-muted line-clamp-2">{crop.description}</p> : null}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-muted">{crop.category}</td>
+                        <td className="px-4 py-3 text-muted">{crop.season || "-"}</td>
+                        <td className="px-4 py-3">
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${crop.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>
+                            {crop.isActive ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-2">
+                            <Button variant="outline" size="sm" onClick={() => startEdit(crop)} disabled={busy}>Edit</Button>
+                            {crop.isActive ? (
+                              <Button variant="ghost" size="sm" onClick={() => onDelete(crop)} disabled={busy}
+                                loading={deleteMut.isPending && deleteMut.variables === crop._id}>
+                                Deactivate
+                              </Button>
+                            ) : (
+                              <Button variant="primary" size="sm" onClick={() => onReactivate(crop)} disabled={busy}
+                                loading={updateMut.isPending && updateMut.variables?.id === crop._id}>
+                                Reactivate
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>

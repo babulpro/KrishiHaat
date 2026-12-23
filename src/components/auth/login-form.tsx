@@ -106,14 +106,14 @@ export function LoginForm() {
                   ? `/register?next=${encodeURIComponent(nextPath)}`
                   : "/register"
               }
-              className="font-bold text-forest hover:underline"
+              className="inline-flex min-h-11 items-center font-bold text-forest hover:underline"
             >
               Create an account
             </Link>
           </>
         }
       >
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} className="space-y-4 sm:space-y-5" noValidate>
           <div>
             <Label htmlFor="email">Email</Label>
             <Input
@@ -129,11 +129,13 @@ export function LoginForm() {
           </div>
 
           <div>
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="password">Password</Label>
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <Label htmlFor="password" className="mb-0">
+                Password
+              </Label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-semibold text-forest hover:underline"
+                className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold text-forest hover:underline"
               >
                 Forgot password?
               </Link>

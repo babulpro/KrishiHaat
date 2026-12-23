@@ -35,7 +35,7 @@ export function BatchCard({ batch }: { batch: Batch }) {
       transition={{ duration: 0.2 }}
       className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
     >
-      <div className="relative h-48 overflow-hidden bg-emerald-50">
+      <div className="relative h-44 overflow-hidden bg-emerald-50 sm:h-48">
         {batch.image && !imageFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -56,8 +56,8 @@ export function BatchCard({ batch }: { batch: Batch }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs font-bold uppercase tracking-wider text-leaf">
             {batch.cropName}
           </p>
@@ -71,19 +71,23 @@ export function BatchCard({ batch }: { batch: Batch }) {
           {truncate(batch.title, 70)}
         </h3>
 
-        <div className="mt-4 space-y-2 text-sm text-muted">
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-leaf" />
-            {batch.location?.district ?? batch.district ?? "Location not set"}
-            {batch.farmName ? ` · ${truncate(batch.farmName, 32)}` : ""}
+        <div className="mt-4 space-y-2.5 text-sm text-muted">
+          <p className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
+            <span className="min-w-0 break-words">
+              {batch.location?.district ?? batch.district ?? "Location not set"}
+              {batch.farmName ? ` · ${truncate(batch.farmName, 32)}` : ""}
+            </span>
           </p>
-          <p className="flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 shrink-0 text-leaf" />
-            Harvest: {formatDate(batch.harvestDate)}
+          <p className="flex items-start gap-2">
+            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
+            <span>Harvest: {formatDate(batch.harvestDate)}</span>
           </p>
-          <p className="flex items-center gap-2">
-            <Scale className="h-4 w-4 shrink-0 text-leaf" />
-            {batch.availableKg} kg available · min {batch.minOrderKg} kg
+          <p className="flex items-start gap-2">
+            <Scale className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
+            <span>
+              {batch.availableKg} kg available · min {batch.minOrderKg} kg
+            </span>
           </p>
         </div>
 
@@ -100,12 +104,12 @@ export function BatchCard({ batch }: { batch: Batch }) {
         </div>
 
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
-          <span className="text-xs text-muted">
+          <span className="min-w-0 flex-1 truncate text-xs text-muted">
             By {batch.operatorName ?? batch.farmName ?? "Verified operator"}
           </span>
           <Link
             href={`/batches/${batch._id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:underline"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-forest hover:underline"
           >
             View Details
             <ArrowRight className="h-4 w-4" />

@@ -12,25 +12,36 @@ import {
 import type { StatsChartPoint } from "@/lib/types";
 import { formatMoney } from "@/lib/utils";
 
+function compactMoney(value: number) {
+  if (value >= 1_000_000) return `৳${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `৳${(value / 1_000).toFixed(value >= 10_000 ? 0 : 1)}k`;
+  return `৳${value}`;
+}
+
+function compactLabel(value: string) {
+  return value.length > 8 ? `${value.slice(0, 7).trimEnd()}…` : value;
+}
+
 export function AdminRevenueChart({ data }: { data: StatsChartPoint[] }) {
   return (
-    <div className="h-72 w-full">
+    <div className="h-60 w-full min-w-0 sm:h-72">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 2, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
           <XAxis
             dataKey="label"
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#6b7280", fontSize: 12 }}
+            tick={{ fill: "#6b7280", fontSize: 10 }}
+            tickFormatter={compactLabel}
             interval={0}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#6b7280", fontSize: 12 }}
-            tickFormatter={(value: number) => formatMoney(value)}
-            width={72}
+            tick={{ fill: "#6b7280", fontSize: 10 }}
+            tickFormatter={(value: number) => compactMoney(value)}
+            width={54}
           />
           <Tooltip
             formatter={(value) => [formatMoney(Number(value)), "Paid revenue"]}
@@ -39,9 +50,10 @@ export function AdminRevenueChart({ data }: { data: StatsChartPoint[] }) {
               borderRadius: 12,
               border: "1px solid #e5e7eb",
               fontSize: 12,
+              maxWidth: 220,
             }}
           />
-          <Bar dataKey="value" fill="#166534" radius={[6, 6, 0, 0]} maxBarSize={56} />
+          <Bar dataKey="value" fill="#166534" radius={[6, 6, 0, 0]} maxBarSize={40} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -28,7 +28,7 @@ export default function MyOrdersPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">My Orders</h1>
+          <h1 className="text-xl font-bold text-foreground sm:text-2xl">My Orders</h1>
           <p className="mt-1 text-sm text-muted">Track your harvest pre-orders and delivery status.</p>
         </div>
         <div className="w-full sm:w-52">
@@ -52,30 +52,32 @@ export default function MyOrdersPage() {
       ) : (
         <div className="space-y-3">
           {orders.map((o) => (
-            <div key={o._id} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="font-bold text-foreground">{o.batchTitle || o.cropName || "Harvest order"}</p>
-                  <p className="mt-1 text-sm text-muted">
-                    {o.cropName ? `${o.cropName} • ` : ""}{formatQuantity(o.quantityKg)} • {formatMoney(o.totalAmount)}
-                  </p>
-                  <p className="mt-1 text-xs text-muted">
+            <div key={o._id} className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-bold text-foreground">{o.batchTitle || o.cropName || "Harvest order"}</p>
+                    <p className="mt-1 break-words text-sm text-muted">
+                      {o.cropName ? `${o.cropName} • ` : ""}{formatQuantity(o.quantityKg)} • {formatMoney(o.totalAmount)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusTone[o.status] ?? "bg-slate-100 text-slate-700"}`}>{o.status}</span>
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${o.paymentStatus === "paid" ? "bg-emerald-50 text-emerald-700" : o.paymentStatus === "refund_pending" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-700"}`}>
+                      payment: {o.paymentStatus.replace("_", " ")}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-1 border-t border-border pt-3 text-xs text-muted">
+                  <p className="break-words">
                     Placed {formatDate(o.createdAt)}{o.harvestDate ? ` • Harvest ${formatDate(o.harvestDate)}` : ""}
                   </p>
                   {o.unitPrice !== undefined ? (
-                    <p className="mt-1 text-xs text-muted">
-                      Unit price: {formatMoney(o.unitPrice)}/kg
-                    </p>
+                    <p>Unit price: {formatMoney(o.unitPrice)}/kg</p>
                   ) : null}
                   {o.address ? (
-                    <p className="mt-1 text-xs text-muted">Delivery: {o.address}</p>
+                    <p className="break-words">Delivery: {o.address}</p>
                   ) : null}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusTone[o.status] ?? "bg-slate-100 text-slate-700"}`}>{o.status}</span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${o.paymentStatus === "paid" ? "bg-emerald-50 text-emerald-700" : o.paymentStatus === "refund_pending" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-700"}`}>
-                    payment: {o.paymentStatus.replace("_", " ")}
-                  </span>
                 </div>
               </div>
             </div>

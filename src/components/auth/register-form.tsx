@@ -88,7 +88,7 @@ export function RegisterForm() {
         footer={
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-bold text-forest hover:underline">
+            <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-forest hover:underline">
               Log in
             </Link>
           </>
@@ -104,15 +104,15 @@ export function RegisterForm() {
               </p>
             </div>
             <div className="grid gap-2">
-              <Link href={DASHBOARD_HOME[created.role]}>
+              <Link href={DASHBOARD_HOME[created.role]} className="block">
                 <Button className="w-full">Go to dashboard</Button>
               </Link>
-              <Link href="/ai">
+              <Link href="/ai" className="block">
                 <Button type="button" variant="outline" className="w-full">
                   Try the AI Assistant
                 </Button>
               </Link>
-              <Link href="/dashboard/profile">
+              <Link href="/dashboard/profile" className="block">
                 <Button type="button" variant="ghost" className="w-full">
                   Update profile
                 </Button>
@@ -120,10 +120,10 @@ export function RegisterForm() {
             </div>
           </div>
         ) : (
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} className="space-y-4 sm:space-y-5" noValidate>
           <div>
             <Label>I want to</Label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {roles.map((role) => (
                 <button
                   key={role}

@@ -97,7 +97,7 @@ export default function EditBatchPage() {
     }
   });
 
-  if (isLoading) return <Skeleton className="h-[420px] w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-80 w-full rounded-2xl sm:h-[420px]" />;
   if (isError || !batch) return <EmptyState title="Batch not found" description="Could not load this batch." action={<Link href="/dashboard/operator/batches" className="text-sm font-bold text-forest hover:underline">Back</Link>} />;
 
   const isOpen = batch.status === "open";
@@ -105,15 +105,15 @@ export default function EditBatchPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/dashboard/operator/batches" className="text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
-        <h1 className="mt-3 text-2xl font-bold text-foreground">Edit batch</h1>
-        <p className="mt-1 text-sm text-muted">{batch.cropName} • Status: <span className="capitalize">{batch.status}</span></p>
+        <Link href="/dashboard/operator/batches" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
+        <h1 className="mt-3 text-xl font-bold text-foreground sm:text-2xl">Edit batch</h1>
+        <p className="mt-1 break-words text-sm text-muted">{batch.cropName} • Status: <span className="capitalize">{batch.status}</span></p>
       </div>
 
       {!isOpen ? (
         <EmptyState title="This batch cannot be edited" description="Only open batches can be edited (backend rule)." action={<Link href="/dashboard/operator/batches" className="text-sm font-bold text-forest hover:underline">Back to my batches</Link>} />
       ) : (
-        <Card><CardContent className="p-6">
+        <Card><CardContent className="p-4 sm:p-6">
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
             <div className="sm:col-span-2"><Label htmlFor="title">Batch title</Label><Input id="title" error={!!errors.title} {...register("title")} /><FormError message={errors.title?.message} /></div>
             <div className="sm:col-span-2">
@@ -135,7 +135,7 @@ export default function EditBatchPage() {
             <div><Label htmlFor="district">District</Label><Select id="district" error={!!errors.district} {...register("district")}><option value="">Select district</option>{DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}</Select><FormError message={errors.district?.message} /></div>
             <div><Label htmlFor="address">Farm address</Label><Input id="address" error={!!errors.address} {...register("address")} /><FormError message={errors.address?.message} /></div>
             <div className="sm:col-span-2 text-xs text-muted">Only open batches can be edited. Total kg cannot be less than already sold quantity.</div>
-            <div className="sm:col-span-2 flex gap-3 pt-2"><Button type="submit" loading={isSubmitting || saveMut.isPending} disabled={imageUploading}>Save changes</Button><Link href="/dashboard/operator/batches"><Button type="button" variant="outline">Cancel</Button></Link></div>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:col-span-2 sm:flex-row sm:gap-3"><Link href="/dashboard/operator/batches" className="block sm:inline-block"><Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button></Link><Button type="submit" className="w-full sm:w-auto" loading={isSubmitting || saveMut.isPending} disabled={imageUploading}>Save changes</Button></div>
           </form>
         </CardContent></Card>
       )}

@@ -23,8 +23,10 @@ export function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const open = openPath === pathname;
+  const setOpen = (next: boolean) => setOpenPath(next ? pathname : null);
 
   const isActive = (href: string) => (href === pathname ? true : pathname.startsWith(href + "/"));
 
@@ -59,7 +61,7 @@ export function DashboardShell({
               active ? "bg-emerald-50 text-forest" : "text-muted hover:bg-background hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-4 w-4 shrink-0" />
             {item.label}
           </Link>
         );
@@ -69,7 +71,7 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl gap-6 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
         <aside className="hidden w-64 shrink-0 lg:block">
           <div className="sticky top-6 rounded-2xl border border-border bg-surface p-4 shadow-sm">
             <BrandLogo className="mb-6" />
@@ -95,20 +97,48 @@ export function DashboardShell({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <div className="mb-4 flex items-center justify-between rounded-2xl border border-border bg-surface p-4 shadow-sm lg:hidden">
+          <div className="sticky top-2 z-30 mb-4 flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface/95 p-3 shadow-sm backdrop-blur sm:p-4 lg:hidden">
             <BrandLogo />
-            <button onClick={() => setOpen((v) => !v)} className="rounded-lg p-2 text-muted hover:bg-background" aria-label="Toggle menu">
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-muted transition hover:bg-background"
+              aria-label={open ? "Close dashboard menu" : "Open dashboard menu"}
+              aria-expanded={open}
+            >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
           {open ? (
-            <div className="mb-4 rounded-2xl border border-border bg-surface p-4 shadow-sm lg:hidden">
-              <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.2em] text-muted">{title}</p>
+            <div className="mb-4 rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-4 lg:hidden">
+              {user ? (
+                <div className="mb-3 flex items-center gap-3 rounded-xl bg-background p-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-xs font-bold text-forest"
+                    style={
+                      user.image
+                        ? {
+                            backgroundImage: `url(${user.image})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }
+                        : undefined
+                    }
+                  >
+                    {user.image ? "" : user.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-foreground">{user.name}</p>
+                    <p className="truncate text-xs text-muted">{user.email}</p>
+                  </div>
+                </div>
+              ) : null}
+              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{title}</p>
               {renderNavLinks(() => setOpen(false))}
               <button
                 onClick={() => void onLogout()}
                 disabled={loggingOut}
-                className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-muted hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loggingOut ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

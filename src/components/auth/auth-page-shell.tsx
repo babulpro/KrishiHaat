@@ -13,24 +13,26 @@ export function AuthPageShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
+        <div className="mb-6 text-center sm:mb-8">
           <p className="text-sm font-bold uppercase tracking-[0.25em] text-leaf">
             KrishiHaat
           </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {title}
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted">{subtitle}</p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           {children}
         </div>
 
         {footer ? (
-          <div className="mt-6 text-center text-sm text-muted">{footer}</div>
+          <div className="mt-5 px-2 text-center text-sm text-muted sm:mt-6">
+            {footer}
+          </div>
         ) : null}
       </div>
     </main>
@@ -39,11 +41,11 @@ export function AuthPageShell({
 
 export function AuthFormSkeleton() {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
+    <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
       <div className="w-full max-w-md space-y-4">
         <Skeleton className="mx-auto h-8 w-48" />
-        <Skeleton className="mx-auto h-4 w-72" />
-        <div className="space-y-3 rounded-2xl border border-border bg-surface p-6">
+        <Skeleton className="mx-auto h-4 w-64 sm:w-72" />
+        <div className="space-y-3 rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />

@@ -36,9 +36,9 @@ const cards = [
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-foreground">{value}</p>
+    <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <p className="text-xs text-muted sm:text-sm">{label}</p>
+      <p className="mt-1.5 break-words text-lg font-bold text-foreground sm:mt-2 sm:text-2xl">{value}</p>
     </div>
   );
 }
@@ -48,18 +48,18 @@ export default function AdminDashboardPage() {
   const stats = statsQuery.data;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-foreground">Admin dashboard</h1>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <h1 className="text-xl font-bold text-foreground sm:text-2xl">Admin dashboard</h1>
         <p className="mt-2 text-sm text-muted">
           Manage users, crops, batches, and payments from one place.
         </p>
       </div>
 
       {statsQuery.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => (
-            <Skeleton key={index} className="h-28 w-full rounded-2xl" />
+            <Skeleton key={index} className="h-24 w-full rounded-2xl sm:h-28" />
           ))}
         </div>
       ) : statsQuery.isError ? (
@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat label="Total users" value={String(stats?.users.total ?? 0)} />
             <Stat
               label="Operators"
@@ -101,16 +101,16 @@ export default function AdminDashboardPage() {
             />
           </div>
 
-          <div className="rounded-2xl border border-border bg-surface shadow-sm">
-            <div className="border-b border-border px-5 py-4">
-              <h2 className="text-lg font-bold text-foreground">
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+            <div className="border-b border-border px-4 py-4 sm:px-5">
+              <h2 className="text-base font-bold text-foreground sm:text-lg">
                 Paid revenue by crop
               </h2>
               <p className="mt-1 text-sm text-muted">
                 Aggregated from confirmed Stripe payments across the platform.
               </p>
             </div>
-            <div className="p-5">
+            <div className="p-3 sm:p-5">
               {stats?.chart.revenueByCrop.length ? (
                 <AdminRevenueChart data={stats.chart.revenueByCrop} />
               ) : (
@@ -124,14 +124,14 @@ export default function AdminDashboardPage() {
         </>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
               key={card.href}
               href={card.href}
-              className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-forest/30 hover:shadow-md"
+              className="rounded-2xl border border-border bg-surface p-4 shadow-sm transition hover:border-forest/30 hover:shadow-md sm:p-5"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest/10 text-forest">
                 <Icon className="h-5 w-5" />

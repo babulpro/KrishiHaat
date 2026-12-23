@@ -32,9 +32,16 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
+  const [dropdownOpenPath, setDropdownOpenPath] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const mobileOpen = mobileOpenPath === pathname;
+  const dropdownOpen = dropdownOpenPath === pathname;
+
+  const setMobileOpen = (open: boolean) =>
+    setMobileOpenPath(open ? pathname : null);
+  const setDropdownOpen = (open: boolean) =>
+    setDropdownOpenPath(open ? pathname : null);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -58,7 +65,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-18 sm:px-6 lg:px-8">
         <BrandLogo />
 
         <nav
@@ -96,7 +103,7 @@ export function Navbar() {
             <div className="relative hidden md:block">
               <button
                 type="button"
-                onClick={() => setDropdownOpen((open) => !open)}
+                onClick={() => setDropdownOpen(!dropdownOpen)}
                 aria-expanded={dropdownOpen}
                 aria-haspopup="menu"
                 className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-2.5 shadow-sm transition hover:bg-background"
@@ -180,10 +187,10 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setMobileOpen((open) => !open)}
+            onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="rounded-xl border border-border bg-surface p-2 text-foreground md:hidden"
+            className="shrink-0 rounded-xl border border-border bg-surface p-2.5 text-foreground transition hover:bg-background md:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" />
@@ -195,8 +202,36 @@ export function Navbar() {
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-border bg-surface md:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-surface md:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
+            {isAuthenticated && user ? (
+              <div className="mb-3 flex items-center gap-3 rounded-2xl border border-border bg-background p-3">
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-sm font-bold text-forest"
+                  style={
+                    user.image
+                      ? {
+                          backgroundImage: `url(${user.image})`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }
+                      : undefined
+                  }
+                >
+                  {user.image ? "" : initials(user.name)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-foreground">
+                    {user.name}
+                  </p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                  {ROLE_LABELS[user.role]}
+                </span>
+              </div>
+            ) : null}
+
             {publicLinks.map((link) =>
               link.href === "/ai" ? (
                 <AiAssistantLink
@@ -204,7 +239,7 @@ export function Navbar() {
                   active={isActive(link.href)}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-xl px-3 py-2.5 text-sm font-semibold",
+                    "rounded-xl px-3 py-3 text-sm font-semibold",
                     isActive(link.href)
                       ? "bg-emerald-50 text-forest"
                       : "text-muted hover:bg-background",
@@ -216,7 +251,7 @@ export function Navbar() {
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-xl px-3 py-2.5 text-sm font-semibold",
+                    "rounded-xl px-3 py-3 text-sm font-semibold",
                     isActive(link.href)
                       ? "bg-emerald-50 text-forest"
                       : "text-muted hover:bg-background",
@@ -232,7 +267,7 @@ export function Navbar() {
                 <Link
                   href={DASHBOARD_HOME[user.role]}
                   onClick={() => setMobileOpen(false)}
-                  className="mt-2 rounded-xl bg-forest px-3 py-2.5 text-sm font-semibold text-white"
+                  className="mt-2 flex items-center justify-center rounded-xl bg-forest px-3 py-3 text-sm font-semibold text-white"
                 >
                   Dashboard
                 </Link>
@@ -240,7 +275,7 @@ export function Navbar() {
                   type="button"
                   onClick={() => void handleLogout()}
                   disabled={loggingOut}
-                  className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-1 flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loggingOut ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -255,14 +290,14 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-forest px-3 text-sm font-semibold text-white"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-forest px-3 text-sm font-semibold text-white"
                 >
                   Register
                 </Link>

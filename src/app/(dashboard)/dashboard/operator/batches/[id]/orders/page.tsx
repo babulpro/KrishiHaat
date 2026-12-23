@@ -18,12 +18,12 @@ export default function BatchOrdersPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/dashboard/operator/batches" className="text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
-        <h1 className="mt-3 text-2xl font-bold text-foreground">{batch.title}</h1>
-        <p className="mt-1 text-sm text-muted">{batch.cropName} • {batch.district ?? batch.location?.district ?? "—"} • {batch.status}</p>
+        <Link href="/dashboard/operator/batches" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
+        <h1 className="mt-3 break-words text-xl font-bold text-foreground sm:text-2xl">{batch.title}</h1>
+        <p className="mt-1 break-words text-sm text-muted">{batch.cropName} • {batch.district ?? batch.location?.district ?? "—"} • {batch.status}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Orders" value={String(summary.totalOrders ?? 0)} />
         <Stat label="Sold" value={formatQuantity(summary.totalKgSold ?? 0)} />
         <Stat label="Kg left" value={formatQuantity(summary.kgLeft ?? 0)} />
@@ -33,39 +33,80 @@ export default function BatchOrdersPage() {
       {orders.length === 0 ? (
         <EmptyState title="No orders for this batch yet" description="Orders will appear here after buyers pre-order." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-sm">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-4 py-3">Buyer</th>
-                <th className="px-4 py-3">Qty</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Order</th>
-                <th className="px-4 py-3">Payment</th>
-                <th className="px-4 py-3">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => (
-                <tr key={o._id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-foreground">{o.buyerName || o.buyerEmail || "Buyer"}</p>
-                    <p className="text-xs text-muted">{o.buyerPhone || o.buyerEmail || ""}</p>
-                    {o.address ? <p className="mt-1 max-w-xs text-xs text-muted">{o.address}</p> : null}
-                  </td>
-                  <td className="px-4 py-3 text-muted">{formatQuantity(o.quantityKg)}</td>
-                  <td className="px-4 py-3 text-foreground">
-                    <p>{formatMoney(o.totalAmount)}</p>
-                    {o.unitPrice !== undefined ? <p className="text-xs text-muted">{formatMoney(o.unitPrice)}/kg</p> : null}
-                  </td>
-                  <td className="px-4 py-3 capitalize text-muted">{o.status}</td>
-                  <td className="px-4 py-3 capitalize text-muted">{o.paymentStatus.replace("_", " ")}</td>
-                  <td className="px-4 py-3 text-muted">{formatDate(o.createdAt)}</td>
+        <>
+          <div className="space-y-3 md:hidden">
+            {orders.map((o) => (
+              <div key={o._id} className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-bold text-foreground">{o.buyerName || o.buyerEmail || "Buyer"}</p>
+                    <p className="mt-0.5 break-all text-xs text-muted">{o.buyerPhone || o.buyerEmail || ""}</p>
+                  </div>
+                  <p className="shrink-0 text-sm font-bold text-forest">{formatMoney(o.totalAmount)}</p>
+                </div>
+                {o.address ? <p className="mt-2 break-words text-xs text-muted">{o.address}</p> : null}
+                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs">
+                  <div className="min-w-0">
+                    <dt className="font-semibold uppercase tracking-wide text-muted">Quantity</dt>
+                    <dd className="mt-0.5 text-foreground">{formatQuantity(o.quantityKg)}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="font-semibold uppercase tracking-wide text-muted">Unit price</dt>
+                    <dd className="mt-0.5 text-foreground">
+                      {o.unitPrice !== undefined ? `${formatMoney(o.unitPrice)}/kg` : "—"}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="font-semibold uppercase tracking-wide text-muted">Order</dt>
+                    <dd className="mt-0.5 capitalize text-foreground">{o.status}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="font-semibold uppercase tracking-wide text-muted">Payment</dt>
+                    <dd className="mt-0.5 capitalize text-foreground">{o.paymentStatus.replace("_", " ")}</dd>
+                  </div>
+                  <div className="col-span-2 min-w-0">
+                    <dt className="font-semibold uppercase tracking-wide text-muted">Date</dt>
+                    <dd className="mt-0.5 text-foreground">{formatDate(o.createdAt)}</dd>
+                  </div>
+                </dl>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-sm md:block">
+            <table className="min-w-full text-left text-sm">
+              <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-4 py-3">Buyer</th>
+                  <th className="px-4 py-3">Qty</th>
+                  <th className="px-4 py-3">Total</th>
+                  <th className="px-4 py-3">Order</th>
+                  <th className="px-4 py-3">Payment</th>
+                  <th className="px-4 py-3">Date</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {orders.map((o) => (
+                  <tr key={o._id} className="border-b border-border last:border-0">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-foreground">{o.buyerName || o.buyerEmail || "Buyer"}</p>
+                      <p className="text-xs text-muted">{o.buyerPhone || o.buyerEmail || ""}</p>
+                      {o.address ? <p className="mt-1 max-w-xs text-xs text-muted">{o.address}</p> : null}
+                    </td>
+                    <td className="px-4 py-3 text-muted">{formatQuantity(o.quantityKg)}</td>
+                    <td className="px-4 py-3 text-foreground">
+                      <p>{formatMoney(o.totalAmount)}</p>
+                      {o.unitPrice !== undefined ? <p className="text-xs text-muted">{formatMoney(o.unitPrice)}/kg</p> : null}
+                    </td>
+                    <td className="px-4 py-3 capitalize text-muted">{o.status}</td>
+                    <td className="px-4 py-3 capitalize text-muted">{o.paymentStatus.replace("_", " ")}</td>
+                    <td className="px-4 py-3 text-muted">{formatDate(o.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );
@@ -73,9 +114,9 @@ export default function BatchOrdersPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-2 text-xl font-bold text-foreground">{value}</p>
+    <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-muted sm:text-xs">{label}</p>
+      <p className="mt-1.5 break-words text-base font-bold text-foreground sm:mt-2 sm:text-xl">{value}</p>
     </div>
   );
 }

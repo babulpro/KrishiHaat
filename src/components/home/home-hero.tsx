@@ -56,41 +56,41 @@ export function HomeHero() {
       <div className="pointer-events-none absolute -left-32 top-10 h-72 w-72 rounded-full bg-leaf/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-harvest/10 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28">
-        <motion.div {...fadeUp(0, reduceMotion)}>
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-surface/80 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-forest">
-            <Sprout className="h-4 w-4" />
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-8 lg:py-24">
+        <motion.div {...fadeUp(0, reduceMotion)} className="min-w-0">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-surface/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-forest sm:text-xs">
+            <Sprout className="h-4 w-4 shrink-0" />
             Farm-to-home, the honest way
           </span>
 
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground sm:mt-6 sm:text-5xl lg:text-6xl">
             Pre-order this season&apos;s harvest,{" "}
             <span className="text-leaf">straight from the farmer.</span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:mt-6 sm:text-lg sm:leading-8">
             Discover fresh batches from verified farmer groups, reserve the
             quantity you need, and receive your harvest shortly after it is
             collected.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
             <Link
               href="/batches"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm transition hover:bg-forest/90"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm transition hover:bg-forest/90 sm:w-auto"
             >
               Browse Harvests
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/register"
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-foreground shadow-sm transition hover:bg-background"
+              className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-foreground shadow-sm transition hover:bg-background sm:w-auto"
             >
               Sell Your Harvest
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-3">
+          <div className="mt-9 grid gap-4 sm:mt-12 sm:grid-cols-3">
             {promises.map((promise) => {
               const Icon = promise.icon;
 
@@ -115,26 +115,26 @@ export function HomeHero() {
 
         <motion.div
           {...fadeUp(0.15, reduceMotion)}
-          className="relative mx-auto w-full max-w-lg"
+          className="relative mx-auto w-full min-w-0 max-w-lg"
         >
-          <div className="rounded-[2rem] border border-border bg-surface p-6 shadow-xl">
-            <div className="flex items-center justify-between">
+          <div className="rounded-3xl border border-border bg-surface p-4 shadow-xl sm:rounded-[2rem] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-muted">
                   This week&apos;s harvest
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-foreground">
+                <h2 className="mt-1 text-lg font-bold text-foreground sm:text-xl">
                   Fresh from the field
                 </h2>
               </div>
               {!isLoading && !isError && hotBatches.length > 0 ? (
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                   Open now
                 </span>
               ) : null}
             </div>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-5 space-y-3 sm:mt-6">
               {isLoading ? (
                 Array.from({ length: 3 }).map((_, index) => (
                   <div
@@ -179,10 +179,10 @@ export function HomeHero() {
                     <Link
                       key={batch._id}
                       href={`/batches/${batch._id}`}
-                      className="flex items-center gap-4 rounded-2xl border border-border p-3 transition hover:border-leaf/50 hover:bg-emerald-50/40"
+                      className="flex items-center gap-3 rounded-2xl border border-border p-3 transition hover:border-leaf/50 hover:bg-emerald-50/40 sm:gap-4"
                     >
                       <span
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${visual.tone}`}
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl sm:h-12 sm:w-12 sm:text-2xl ${visual.tone}`}
                       >
                         {visual.emoji}
                       </span>
@@ -210,7 +210,7 @@ export function HomeHero() {
               )}
             </div>
 
-            <div className="mt-6 flex items-center gap-3 rounded-2xl bg-emerald-50 p-4">
+            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3 sm:mt-6 sm:p-4">
               <Truck className="h-5 w-5 shrink-0 text-forest" />
               <p className="text-sm leading-6 text-forest">
                 Your order is delivered after harvest, at its freshest.

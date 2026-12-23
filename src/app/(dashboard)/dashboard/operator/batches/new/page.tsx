@@ -82,13 +82,13 @@ export default function NewBatchPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/dashboard/operator/batches" className="text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
-        <h1 className="mt-3 text-2xl font-bold text-foreground">Create harvest batch</h1>
+        <Link href="/dashboard/operator/batches" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
+        <h1 className="mt-3 text-xl font-bold text-foreground sm:text-2xl">Create harvest batch</h1>
         <p className="mt-1 text-sm text-muted">Post a new batch for buyers to pre-order. (Operator account must be verified by admin.)</p>
       </div>
 
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
             <div className="sm:col-span-2">
               <Label htmlFor="title">Batch title</Label>
@@ -160,9 +160,11 @@ export default function NewBatchPage() {
               <FormError message={errors.address?.message} />
             </div>
 
-            <div className="sm:col-span-2 flex gap-3 pt-2">
-              <Button type="submit" loading={isSubmitting || createMut.isPending} disabled={imageUploading}>Create batch</Button>
-              <Link href="/dashboard/operator/batches"><Button type="button" variant="outline">Cancel</Button></Link>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:col-span-2 sm:flex-row sm:gap-3">
+              <Link href="/dashboard/operator/batches" className="block sm:inline-block">
+                <Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button>
+              </Link>
+              <Button type="submit" className="w-full sm:w-auto" loading={isSubmitting || createMut.isPending} disabled={imageUploading}>Create batch</Button>
             </div>
           </form>
         </CardContent>

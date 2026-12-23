@@ -55,7 +55,7 @@ export function ForgotPasswordForm() {
       footer={
         <>
           Remembered it?{" "}
-          <Link href="/login" className="font-bold text-forest hover:underline">
+          <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-forest hover:underline">
             Back to login
           </Link>
         </>
@@ -87,7 +87,7 @@ export function ForgotPasswordForm() {
               <Mail className="h-4 w-4" />
               Use another email
             </Button>
-            <Link href="/login">
+            <Link href="/login" className="block">
               <Button type="button" className="w-full">
                 Back to login
               </Button>
@@ -95,7 +95,7 @@ export function ForgotPasswordForm() {
           </div>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} className="space-y-4 sm:space-y-5" noValidate>
           <div>
             <Label htmlFor="email">Email</Label>
             <Input
