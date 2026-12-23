@@ -264,6 +264,16 @@ export interface AiAssistantData {
   totalOpenBatchesConsidered?: number;
 }
 
+export interface AiHistoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AiAssistantPayload {
+  message: string;
+  history?: AiHistoryMessage[];
+}
+
 export interface BatchQuery {
   search?: string;
   category?: CropCategory | "";

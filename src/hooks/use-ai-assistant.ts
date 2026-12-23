@@ -1,13 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { apiPost } from "@/lib/api";
-import type { AiAssistantData } from "@/lib/types";
+import type { AiAssistantData, AiAssistantPayload } from "@/lib/types";
 
 export function useAiAssistant() {
   return useMutation({
-    mutationFn: (message: string) =>
-      apiPost<AiAssistantData, { message: string }>(
+    mutationFn: (payload: AiAssistantPayload) =>
+      apiPost<AiAssistantData, AiAssistantPayload>(
         "/api/ai/harvest-assistant",
-        { message },
+        payload,
       ),
   });
 }

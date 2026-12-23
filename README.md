@@ -62,7 +62,7 @@ KrishiHaat has three signed-in roles plus public visitors:
 | **Operator** (`operator`) | After admin verification: create, edit, and manage harvest batches, monitor orders, and view farm stats. Free plan allows up to 3 active batches at a time; Operator Premium (৳299/month or ৳2,999/year, recurring via Stripe) unlocks unlimited active batches. |
 | **Admin** (`admin`) | Change user roles, verify/unverify operators, delete users with all their activity, manage the crop catalog, monitor all batches, review payments, and see revenue analytics. |
 
-All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
+All signed-in roles also get access to the **AI harvest assistant** — both as a sticky floating chat widget in the bottom-right corner of every page and as a full-page chat at `/ai`.
 
 ---
 
@@ -75,7 +75,7 @@ All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
 - 🛡️ **Role-based dashboards** — protected routes and role guards redirect unauthorized users gracefully.
 - 🌾 **Operator workspace** — create batches with browser-to-Cloudinary image uploads, edit open batches, change batch status, delete with confirmation, and inspect per-batch orders, and upgrade to Operator Premium (monthly/yearly recurring Stripe subscription) for unlimited active batches beyond the Free plan's 3-batch limit.
 - 🧑‍💼 **Admin console** — overview stats, paid-revenue chart (Recharts), user management (change roles, verify operators, delete users along with their batches, orders, payments, and sessions), crop catalog CRUD, all-batches view, and payment records.
-- 🤖 **AI harvest assistant** — Gemini-powered chat that understands real open batches and returns structured suggestion cards with links to matching batches.
+- 🤖 **AI harvest assistant** — sticky bottom-right chat widget on every page (with proactive hints, quick prompts, typing indicator, and conversational memory) plus a full-page chat at `/ai`. Gemini checks real open batches and returns structured suggestion cards with links to matching batches.
 - 🎨 **Day / Night / Custom themes** — switch between light and dark mode, or build a custom palette with presets or your own accent and background colors. Saved per browser and applied instantly.
 - 📱 **Mobile-first responsiveness** — mobile menus, card layouts replacing cramped tables, bottom-sheet modals, large touch targets, and zero horizontal overflow down to 320px.
 - 🎨 **Polished UI** — animated landing sections (Framer Motion), skeleton loaders, empty states, confirmation dialogs, and toast notifications.
@@ -220,7 +220,7 @@ All variables are **public** (`NEXT_PUBLIC_*`) and are baked into the build at b
 | `/batches` | Harvest marketplace with search, category filters, sorting, and pagination. |
 | `/batches/[id]` | Batch details, availability, operator info, and pre-order form. |
 | `/about` | How KrishiHaat works and what it offers. |
-| `/ai` | AI harvest assistant — available to signed-in roles; prompts visitors to log in. |
+| `/ai` | Full-page AI harvest assistant — available to signed-in roles; prompts visitors to log in. Also opens as a sticky bottom-right widget on every page. |
 | `/login` | Email/password login, Google sign-in, and "Forgot password?" link. |
 | `/register` | Create a buyer or operator account (email/password or Google). |
 | `/forgot-password` | Request a password reset email. |
@@ -286,6 +286,7 @@ front-end/
 │  │     ├─ user/…                  # Overview, orders, payments
 │  │     └─ profile/                # Shared profile page
 │  ├─ components/
+│  │  ├─ ai/                     # Sticky AI assistant widget + shared chat UI
 │  │  ├─ auth/                      # Forms, route guards, auth shells
 │  │  ├─ batches/                   # Batch card, details, browser/filters
 │  │  ├─ crops/                     # Crop icon/visual picker
@@ -353,10 +354,11 @@ Browse /batches → open /batches/[id]
 
 ### 🤖 AI harvest assistant
 
-- Available at `/ai`; visitors are prompted to log in, while all signed-in roles can use it.
-- Sends the user's message via `POST /api/ai/harvest-assistant`.
+- Appears as a **sticky bottom-right floating chat widget** on every public and dashboard page (hidden on auth pages and `/ai`), plus a full-page chat at `/ai`.
+- **Active chat UX:** a dismissible proactive hint bubble appears once per session, quick-prompt chips adapt to the user's role and hide already-asked prompts, replies show a live typing indicator, suggested batch cards link straight to `/batches/[id]`, and the widget keeps the conversation open while navigating between pages.
+- Sends the user's message plus recent conversation turns via `POST /api/ai/harvest-assistant`.
 - The backend (Gemini) returns a structured response: a conversational `reply` plus `suggestedBatchIds` validated against **real open batches**.
-- The UI renders the reply and interactive suggestion cards linking straight to those batches.
+- The UI renders the reply and interactive suggestion cards linking straight to those batches. Guests see a sign-in prompt, while all signed-in roles (buyer, operator, admin) can chat.
 
 ---
 
