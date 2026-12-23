@@ -90,6 +90,7 @@ All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
 | Language | **TypeScript 5** |
 | UI library | **React 19** |
 | Styling | **Tailwind CSS v4** (`@tailwindcss/turbopack`) |
+| Typography | **Fraunces** (editorial display headings) + **Plus Jakarta Sans** (UI/body), loaded via `next/font/google` |
 | Server state | **TanStack Query v5** |
 | Forms & validation | **React Hook Form** + **Zod** |
 | Animations | **Framer Motion** |

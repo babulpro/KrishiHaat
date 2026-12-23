@@ -47,7 +47,8 @@
   --color-leaf: var(--leaf);
   --color-harvest: var(--harvest);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-plus-jakarta), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -64,11 +65,20 @@ video {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-plus-jakarta), Arial, Helvetica, sans-serif;
+  font-feature-settings: "cv11", "ss01";
   overflow-x: clip;
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
 }
 
 select option {

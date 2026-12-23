@@ -19,7 +19,7 @@ export function BrandLogo({
         <Sprout className="h-5 w-5" />
       </span>
       {showText ? (
-        <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
+        <span className="whitespace-nowrap font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
           Krishi<span className="text-leaf">Haat</span>
         </span>
       ) : null}
