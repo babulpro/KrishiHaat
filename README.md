@@ -59,7 +59,7 @@ KrishiHaat has three signed-in roles plus public visitors:
 |---|---|
 | **Visitor** | Explore the landing page, browse and filter open batches, view batch details, read about the platform, and sign up or log in. |
 | **Buyer** (`user`) | Place pre-orders, pay via Stripe, track orders and payments, update their profile/photo, and chat with the AI harvest assistant. |
-| **Operator** (`operator`) | After admin verification: create, edit, and manage harvest batches, monitor orders, and view farm stats. |
+| **Operator** (`operator`) | After admin verification: create, edit, and manage harvest batches, monitor orders, and view farm stats. Free plan allows up to 3 active batches at a time; Operator Premium (৳299/month or ৳2,999/year, recurring via Stripe) unlocks unlimited active batches. |
 | **Admin** (`admin`) | Change user roles, verify/unverify operators, delete users with all their activity, manage the crop catalog, monitor all batches, review payments, and see revenue analytics. |
 
 All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
@@ -73,7 +73,7 @@ All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
 - 💳 **Stripe checkout** — buyers are redirected to Stripe Checkout and returned to polished success / cancel / failure pages that poll the real order status.
 - 🔐 **Complete authentication** — email/password registration and login, **Google sign-in**, forgot-password email flow, and reset-password with token validation. Powered by BetterAuth cookie sessions + an app JWT.
 - 🛡️ **Role-based dashboards** — protected routes and role guards redirect unauthorized users gracefully.
-- 🌾 **Operator workspace** — create batches with browser-to-Cloudinary image uploads, edit open batches, change batch status, delete with confirmation, and inspect per-batch orders.
+- 🌾 **Operator workspace** — create batches with browser-to-Cloudinary image uploads, edit open batches, change batch status, delete with confirmation, and inspect per-batch orders, and upgrade to Operator Premium (monthly/yearly recurring Stripe subscription) for unlimited active batches beyond the Free plan's 3-batch limit.
 - 🧑‍💼 **Admin console** — overview stats, paid-revenue chart (Recharts), user management (change roles, verify operators, delete users along with their batches, orders, payments, and sessions), crop catalog CRUD, all-batches view, and payment records.
 - 🤖 **AI harvest assistant** — Gemini-powered chat that understands real open batches and returns structured suggestion cards with links to matching batches.
 - 🎨 **Day / Night / Custom themes** — switch between light and dark mode, or build a custom palette with presets or your own accent and background colors. Saved per browser and applied instantly.

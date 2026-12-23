@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { PremiumUsageBanner } from "@/components/operator/premium-banner";
 import { useMyBatches } from "@/hooks/use-operator-batches";
 import { useOperatorStats } from "@/hooks/use-stats";
 import { STATUS_BADGE_CLASSES, statusLabel } from "@/lib/constants";
@@ -48,6 +49,8 @@ export default function OperatorDashboardPage() {
           <Button className="w-full sm:w-auto">Create batch</Button>
         </Link>
       </div>
+
+      <PremiumUsageBanner />
 
       {isLoading ? (
         <div className="space-y-4">

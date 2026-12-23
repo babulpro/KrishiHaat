@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { PremiumUsageBanner } from "@/components/operator/premium-banner";
 import { useMyBatches } from "@/hooks/use-operator-batches";
 import { apiDelete, apiPatch } from "@/lib/api";
 import { formatDate, formatMoney, formatQuantity } from "@/lib/utils";
@@ -58,6 +59,8 @@ export default function OperatorBatchesPage() {
           <Button className="w-full sm:w-auto">Create batch</Button>
         </Link>
       </div>
+
+      <PremiumUsageBanner />
 
       {isLoading ? (
         <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-2xl sm:h-32" />)}</div>

@@ -15,6 +15,19 @@ export interface ApiErrorResponse {
   }>;
 }
 
+export type SubscriptionPlan = "monthly" | "yearly";
+
+export interface SubscriptionStatusData {
+  isPremium: boolean;
+  plan: SubscriptionPlan | null;
+  status: string;
+  currentPeriodEnd: string | null;
+  activeBatchCount: number;
+  freeActiveBatchLimit: number;
+  activeBatchRemaining: number | null;
+  plans: Record<SubscriptionPlan, { amount: number; currency: string }>;
+}
+
 export interface User {
   id?: string;
   _id?: string;
@@ -27,6 +40,9 @@ export interface User {
   address?: string;
   farmName?: string;
   isVerified?: boolean;
+  premiumPlan?: SubscriptionPlan;
+  premiumStatus?: string;
+  premiumCurrentPeriodEnd?: string;
   createdAt?: string;
 }
 

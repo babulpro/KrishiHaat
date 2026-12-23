@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { ImageUploadField } from "@/components/uploads/image-upload-field";
+import { PremiumUsageBanner } from "@/components/operator/premium-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormError, Label } from "@/components/ui/field";
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { DISTRICTS } from "@/constants/districts";
 import { useCrops } from "@/hooks/use-crops";
+import { useSubscriptionStatus } from "@/hooks/use-subscription";
 import { apiPost } from "@/lib/api";
 
 const schema = z
@@ -42,7 +44,13 @@ export default function NewBatchPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const { data: cropsData, isLoading: cropsLoading } = useCrops();
+  const { data: subscription } = useSubscriptionStatus();
   const crops = (cropsData?.crops ?? []).filter((c) => c.isActive);
+  const freeLimitReached = Boolean(
+    subscription &&
+      !subscription.isPremium &&
+      (subscription.activeBatchRemaining ?? 1) <= 0,
+  );
   const [imageUrl, setImageUrl] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
 
@@ -87,6 +95,23 @@ export default function NewBatchPage() {
         <p className="mt-1 text-sm text-muted">Post a new batch for buyers to pre-order. (Operator account must be verified by admin.)</p>
       </div>
 
+      <PremiumUsageBanner />
+
+      {freeLimitReached ? (
+        <Card>
+          <CardContent className="flex flex-col items-start gap-3 p-5 sm:p-6">
+            <p className="font-bold text-foreground">You&apos;ve reached the Free plan limit</p>
+            <p className="text-sm text-muted">
+              Free operators can have up to {subscription?.freeActiveBatchLimit ?? 3} active
+              batches at a time. Mark an existing batch delivered or cancelled, or upgrade to
+              Premium for unlimited active batches.
+            </p>
+            <Link href="/dashboard/operator/premium" className="block w-full sm:w-auto">
+              <Button className="w-full sm:w-auto">Upgrade to Premium</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      ) : (
       <Card>
         <CardContent className="p-4 sm:p-6">
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
@@ -169,6 +194,7 @@ export default function NewBatchPage() {
           </form>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }
