@@ -28,7 +28,7 @@ const PLAN_COPY: Record<
   yearly: {
     name: "Yearly",
     cadence: "per year",
-    blurb: "Two months free compared with monthly billing.",
+    blurb: "Best value for operators listing batches all year.",
     highlight: true,
   },
 };

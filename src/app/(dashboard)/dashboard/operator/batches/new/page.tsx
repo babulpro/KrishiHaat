@@ -12,6 +12,7 @@ import { ImageUploadField } from "@/components/uploads/image-upload-field";
 import { PremiumUsageBanner } from "@/components/operator/premium-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/feedback";
 import { FormError, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -44,7 +45,7 @@ export default function NewBatchPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const { data: cropsData, isLoading: cropsLoading } = useCrops();
-  const { data: subscription } = useSubscriptionStatus();
+  const { data: subscription, isLoading: subscriptionLoading } = useSubscriptionStatus();
   const crops = (cropsData?.crops ?? []).filter((c) => c.isActive);
   const freeLimitReached = Boolean(
     subscription &&
@@ -97,7 +98,9 @@ export default function NewBatchPage() {
 
       <PremiumUsageBanner />
 
-      {freeLimitReached ? (
+      {subscriptionLoading ? (
+        <Skeleton className="h-80 w-full rounded-2xl" />
+      ) : freeLimitReached ? (
         <Card>
           <CardContent className="flex flex-col items-start gap-3 p-5 sm:p-6">
             <p className="font-bold text-foreground">You&apos;ve reached the Free plan limit</p>
