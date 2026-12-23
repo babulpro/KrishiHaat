@@ -11,7 +11,7 @@ const cards = [
   {
     href: "/dashboard/admin/users",
     title: "Users",
-    description: "View users and verify or unverify operators.",
+    description: "Change roles, verify operators, and delete users with all activity.",
     icon: Users,
   },
   {

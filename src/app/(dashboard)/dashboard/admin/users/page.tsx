@@ -1,11 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/select";
-import { useAdminUsers, useVerifyOperator } from "@/hooks/use-admin";
+import { useAuth } from "@/components/providers/auth-provider";
+import {
+  useAdminUsers,
+  useDeleteAdminUser,
+  useUpdateUserRole,
+  useVerifyOperator,
+} from "@/hooks/use-admin";
 import { formatDate } from "@/lib/utils";
 import type { Role, User } from "@/lib/types";
 
@@ -16,25 +24,126 @@ const ROLE_OPTIONS: Array<{ value: "" | Role; label: string }> = [
   { value: "admin", label: "Admins" },
 ];
 
+const EDITABLE_ROLES: Role[] = ["user", "operator", "admin"];
+
 function userId(user: User) {
   return user._id ?? user.id ?? "";
 }
 
+function roleLabel(role: Role) {
+  return role === "user" ? "User" : role === "operator" ? "Operator" : "Admin";
+}
+
+function pluralize(count: number, singular: string, plural = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function formatDeletedActivity(deleted: {
+  batches: number;
+  orders: number;
+  payments: number;
+}) {
+  const parts: string[] = [];
+  if (deleted.batches > 0) {
+    parts.push(pluralize(deleted.batches, "batch", "batches"));
+  }
+  if (deleted.orders > 0) {
+    parts.push(pluralize(deleted.orders, "order", "orders"));
+  }
+  if (deleted.payments > 0) {
+    parts.push(pluralize(deleted.payments, "payment record", "payment records"));
+  }
+  if (parts.length === 0) return "";
+  const last = parts.pop();
+  return parts.length > 0 ? `${parts.join(", ")}, and ${last}` : last;
+}
+
 export default function AdminUsersPage() {
+  const { user: currentUser } = useAuth();
   const [role, setRole] = useState<"" | Role>("");
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const { data, isLoading, isError } = useAdminUsers(role);
   const verifyMut = useVerifyOperator();
+  const roleMut = useUpdateUserRole();
+  const deleteMut = useDeleteAdminUser();
   const users = data?.users ?? [];
+
+  const currentEmail = currentUser?.email?.trim().toLowerCase();
+  const isSelf = (user: User) =>
+    Boolean(currentEmail && user.email?.trim().toLowerCase() === currentEmail);
+  const isBusy =
+    verifyMut.isPending || roleMut.isPending || deleteMut.isPending;
 
   const onVerify = async (user: User, isVerified: boolean) => {
     const id = userId(user);
     if (!id) return;
     try {
       await verifyMut.mutateAsync({ id, isVerified });
-      toast.success(isVerified ? "Operator verified." : "Operator marked unverified.");
+      toast.success(
+        isVerified ? "Operator verified." : "Operator marked unverified.",
+      );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not update verification");
+      toast.error(
+        e instanceof Error ? e.message : "Could not update verification",
+      );
     }
+  };
+
+  const onRoleChange = async (user: User, nextRole: Role) => {
+    const id = userId(user);
+    if (!id || nextRole === user.role) return;
+    try {
+      await roleMut.mutateAsync({ id, role: nextRole });
+      toast.success(
+        `${user.name || user.email} is now ${roleLabel(nextRole).toLowerCase()}${nextRole === "operator" ? " — verify them to allow batch management." : "."}`,
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not change role");
+    }
+  };
+
+  const onConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const id = userId(deleteTarget);
+    if (!id) return;
+
+    try {
+      const result = await deleteMut.mutateAsync(id);
+      const summary = result.deleted
+        ? formatDeletedActivity(result.deleted)
+        : "";
+      toast.success(
+        `${deleteTarget.name || deleteTarget.email} was deleted.${summary ? ` Removed ${summary}.` : ""}`,
+      );
+      setDeleteTarget(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete user");
+    }
+  };
+
+  const renderRoleSelect = (user: User) => {
+    const id = userId(user);
+    const self = isSelf(user);
+    return (
+      <Select
+        value={user.role}
+        onChange={(e) => onRoleChange(user, e.target.value as Role)}
+        disabled={!id || self || isBusy}
+        aria-label={`Role for ${user.name || user.email}`}
+        title={
+          self
+            ? "You cannot change your own role"
+            : `Change role for ${user.name || user.email}`
+        }
+        className="h-9 min-w-28 text-xs"
+      >
+        {EDITABLE_ROLES.map((option) => (
+          <option key={option} value={option}>
+            {roleLabel(option)}
+          </option>
+        ))}
+      </Select>
+    );
   };
 
   return (
@@ -42,7 +151,10 @@ export default function AdminUsersPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">Users</h1>
-          <p className="mt-1 text-sm text-muted">Review platform users and verify operators.</p>
+          <p className="mt-1 text-sm text-muted">
+            Change roles, verify operators, and remove users along with all their
+            activity.
+          </p>
         </div>
         <div className="w-full sm:w-52">
           <Select value={role} onChange={(e) => setRole(e.target.value as "" | Role)}>
@@ -64,17 +176,24 @@ export default function AdminUsersPage() {
           <div className="space-y-3 md:hidden">
             {users.map((u, idx) => {
               const id = userId(u);
-              const pending = verifyMut.isPending && verifyMut.variables?.id === id;
+              const self = isSelf(u);
+              const verifyPending = verifyMut.isPending && verifyMut.variables?.id === id;
+              const deletePending = deleteMut.isPending && deleteMut.variables === id;
               return (
                 <div key={id || `${u.email}-${idx}`} className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="break-words font-bold text-foreground">{u.name || "-"}</p>
+                      <p className="break-words font-bold text-foreground">
+                        {u.name || "-"}
+                        {self ? (
+                          <span className="ml-2 inline-flex rounded-full bg-forest/10 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-forest">
+                            You
+                          </span>
+                        ) : null}
+                      </p>
                       <p className="mt-0.5 break-all text-xs text-muted">{u.email}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
-                      {u.role}
-                    </span>
+                    <div className="shrink-0">{renderRoleSelect(u)}</div>
                   </div>
 
                   <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs">
@@ -110,17 +229,34 @@ export default function AdminUsersPage() {
                     </p>
                   ) : null}
 
-                  {u.role === "operator" && id ? (
-                    <Button
-                      variant={u.isVerified ? "outline" : "primary"}
-                      size="sm"
-                      className="mt-3 w-full"
-                      loading={pending}
-                      disabled={verifyMut.isPending}
-                      onClick={() => onVerify(u, !u.isVerified)}
-                    >
-                      {u.isVerified ? "Unverify" : "Verify"}
-                    </Button>
+                  {(u.role === "operator" && id) || (!self && id) ? (
+                    <div className="mt-3 flex flex-col gap-2">
+                      {u.role === "operator" && id ? (
+                        <Button
+                          variant={u.isVerified ? "outline" : "primary"}
+                          size="sm"
+                          className="w-full"
+                          loading={verifyPending}
+                          disabled={isBusy}
+                          onClick={() => onVerify(u, !u.isVerified)}
+                        >
+                          {u.isVerified ? "Unverify" : "Verify"}
+                        </Button>
+                      ) : null}
+                      {!self && id ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full border-rose-300 text-rose-700 hover:bg-rose-50"
+                          loading={deletePending}
+                          disabled={isBusy}
+                          onClick={() => setDeleteTarget(u)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete user &amp; activity
+                        </Button>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               );
@@ -142,15 +278,24 @@ export default function AdminUsersPage() {
               <tbody>
                 {users.map((u, idx) => {
                   const id = userId(u);
-                  const pending = verifyMut.isPending && verifyMut.variables?.id === id;
+                  const self = isSelf(u);
+                  const verifyPending = verifyMut.isPending && verifyMut.variables?.id === id;
+                  const deletePending = deleteMut.isPending && deleteMut.variables === id;
                   return (
                     <tr key={id || `${u.email}-${idx}`} className="border-b border-border align-top last:border-0">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-foreground">{u.name || "-"}</p>
+                        <p className="font-medium text-foreground">
+                          {u.name || "-"}
+                          {self ? (
+                            <span className="ml-2 inline-flex rounded-full bg-forest/10 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-forest">
+                              You
+                            </span>
+                          ) : null}
+                        </p>
                         <p className="text-xs text-muted">{u.email}</p>
                         {u.farmName ? <p className="mt-1 text-xs text-muted">Farm: {u.farmName}</p> : null}
                       </td>
-                      <td className="px-4 py-3 capitalize text-muted">{u.role}</td>
+                      <td className="px-4 py-3">{renderRoleSelect(u)}</td>
                       <td className="px-4 py-3 text-muted">
                         <p>{u.phone || "-"}</p>
                         <p className="text-xs">{u.district || "-"}</p>
@@ -166,19 +311,34 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="px-4 py-3 text-muted">{formatDate(u.createdAt)}</td>
                       <td className="px-4 py-3">
-                        {u.role === "operator" && id ? (
-                          <Button
-                            variant={u.isVerified ? "outline" : "primary"}
-                            size="sm"
-                            loading={pending}
-                            disabled={verifyMut.isPending}
-                            onClick={() => onVerify(u, !u.isVerified)}
-                          >
-                            {u.isVerified ? "Unverify" : "Verify"}
-                          </Button>
-                        ) : (
-                          <span className="text-muted">-</span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {u.role === "operator" && id ? (
+                            <Button
+                              variant={u.isVerified ? "outline" : "primary"}
+                              size="sm"
+                              loading={verifyPending}
+                              disabled={isBusy}
+                              onClick={() => onVerify(u, !u.isVerified)}
+                            >
+                              {u.isVerified ? "Unverify" : "Verify"}
+                            </Button>
+                          ) : null}
+                          {!self && id ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="border-rose-300 text-rose-700 hover:bg-rose-50"
+                              loading={deletePending}
+                              disabled={isBusy}
+                              onClick={() => setDeleteTarget(u)}
+                              aria-label={`Delete ${u.name || u.email}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              Delete
+                            </Button>
+                          ) : null}
+                          {self ? <span className="text-xs text-muted">Current account</span> : null}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -188,6 +348,23 @@ export default function AdminUsersPage() {
           </div>
         </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => {
+          if (!deleteMut.isPending) setDeleteTarget(null);
+        }}
+        onConfirm={onConfirmDelete}
+        title={`Delete ${deleteTarget?.name || deleteTarget?.email || "user"}?`}
+        description={
+          deleteTarget
+            ? `This permanently removes ${deleteTarget.name || deleteTarget.email} (${roleLabel(deleteTarget.role)}) and ALL related activity: batches they created, orders they placed or received, payment records, and login sessions.`
+            : ""
+        }
+        confirmLabel="Delete user & activity"
+        loading={deleteMut.isPending}
+        destructive
+      />
     </div>
   );
 }

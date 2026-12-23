@@ -60,7 +60,7 @@ KrishiHaat has three signed-in roles plus public visitors:
 | **Visitor** | Explore the landing page, browse and filter open batches, view batch details, read about the platform, and sign up or log in. |
 | **Buyer** (`user`) | Place pre-orders, pay via Stripe, track orders and payments, update their profile/photo, and chat with the AI harvest assistant. |
 | **Operator** (`operator`) | After admin verification: create, edit, and manage harvest batches, monitor orders, and view farm stats. |
-| **Admin** (`admin`) | Verify/unverify operators, manage the crop catalog, monitor all batches, review payments, and see revenue analytics. |
+| **Admin** (`admin`) | Change user roles, verify/unverify operators, delete users with all their activity, manage the crop catalog, monitor all batches, review payments, and see revenue analytics. |
 
 All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
 
@@ -74,7 +74,7 @@ All signed-in roles also get access to the **AI harvest assistant** at `/ai`.
 - 🔐 **Complete authentication** — email/password registration and login, **Google sign-in**, forgot-password email flow, and reset-password with token validation. Powered by BetterAuth cookie sessions + an app JWT.
 - 🛡️ **Role-based dashboards** — protected routes and role guards redirect unauthorized users gracefully.
 - 🌾 **Operator workspace** — create batches with browser-to-Cloudinary image uploads, edit open batches, change batch status, delete with confirmation, and inspect per-batch orders.
-- 🧑‍💼 **Admin console** — overview stats, paid-revenue chart (Recharts), user management, crop catalog CRUD, all-batches view, and payment records.
+- 🧑‍💼 **Admin console** — overview stats, paid-revenue chart (Recharts), user management (change roles, verify operators, delete users along with their batches, orders, payments, and sessions), crop catalog CRUD, all-batches view, and payment records.
 - 🤖 **AI harvest assistant** — Gemini-powered chat that understands real open batches and returns structured suggestion cards with links to matching batches.
 - 🎨 **Day / Night / Custom themes** — switch between light and dark mode, or build a custom palette with presets or your own accent and background colors. Saved per browser and applied instantly.
 - 📱 **Mobile-first responsiveness** — mobile menus, card layouts replacing cramped tables, bottom-sheet modals, large touch targets, and zero horizontal overflow down to 320px.

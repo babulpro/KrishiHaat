@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiGet, apiPatch } from "@/lib/api";
-import { adminKeys } from "@/lib/query-keys";
+import { apiDelete, apiGet, apiPatch } from "@/lib/api";
+import { adminKeys, batchKeys, statsKeys } from "@/lib/query-keys";
 import type {
   AdminBatchesData,
   AdminPaymentsData,
@@ -32,6 +32,49 @@ export function useVerifyOperator() {
     mutationFn: ({ id, isVerified }: { id: string; isVerified: boolean }) =>
       apiPatch<{ user?: User }>(`/api/admin/users/${id}/verify`, { isVerified }),
     onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.usersRoot() }),
+  });
+}
+
+export function useUpdateUserRole() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, role }: { id: string; role: Role }) =>
+      apiPatch<{ user?: User }>(`/api/admin/users/${id}/role`, { role }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: adminKeys.usersRoot() });
+      void qc.invalidateQueries({ queryKey: statsKeys.admin() });
+    },
+  });
+}
+
+export interface DeleteUserResult {
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+  };
+  deleted?: {
+    batches: number;
+    orders: number;
+    payments: number;
+    sessions?: number;
+    accounts?: number;
+  };
+}
+
+export function useDeleteAdminUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiDelete<DeleteUserResult>(`/api/admin/users/${id}`),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: adminKeys.usersRoot() });
+      void qc.invalidateQueries({ queryKey: ["admin", "batches"] });
+      void qc.invalidateQueries({ queryKey: ["admin", "payments"] });
+      void qc.invalidateQueries({ queryKey: statsKeys.admin() });
+      void qc.invalidateQueries({ queryKey: batchKeys.all });
+    },
   });
 }
 
