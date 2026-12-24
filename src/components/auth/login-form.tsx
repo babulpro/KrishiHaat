@@ -15,6 +15,7 @@ import { PublicOnlyRoute } from "@/components/auth/public-only-route";
 import { Button } from "@/components/ui/button";
 import { FormError, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DASHBOARD_HOME } from "@/lib/constants";
 import { ApiClientError } from "@/lib/api";
@@ -140,9 +141,8 @@ export function LoginForm() {
                 Forgot password?
               </Link>
             </div>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="current-password"
               placeholder="Enter your password"
               error={Boolean(form.formState.errors.password)}

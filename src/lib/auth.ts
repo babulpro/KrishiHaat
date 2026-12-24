@@ -173,6 +173,23 @@ export async function signUpWithEmail(values: RegisterValues) {
   return session;
 }
 
+export async function changePassword(values: {
+  currentPassword: string;
+  newPassword: string;
+}) {
+  return authRequest<{ token?: string | null; user?: SessionUser }>(
+    "/api/auth/change-password",
+    {
+      method: "POST",
+      body: {
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+        revokeOtherSessions: true,
+      },
+    },
+  );
+}
+
 export async function signOut() {
   try {
     await authRequest("/api/auth/sign-out", {

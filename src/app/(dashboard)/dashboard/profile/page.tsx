@@ -6,6 +6,7 @@ import { LayoutGrid, UserRound } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { ChangePasswordCard } from "@/components/auth/change-password-card";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ImageUploadField } from "@/components/uploads/image-upload-field";
@@ -200,6 +201,8 @@ function ProfileContent() {
             </CardContent>
           </Card>
         )}
+
+        <ChangePasswordCard />
       </div>
     </DashboardShell>
   );

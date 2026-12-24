@@ -15,6 +15,7 @@ import { PublicOnlyRoute } from "@/components/auth/public-only-route";
 import { Button } from "@/components/ui/button";
 import { FormError, HelperText, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Select } from "@/components/ui/select";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DISTRICTS } from "@/constants/districts";
@@ -176,9 +177,8 @@ export function RegisterForm() {
 
           <div>
             <Label htmlFor="password">Password</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               placeholder="At least 6 characters"
               error={Boolean(form.formState.errors.password)}

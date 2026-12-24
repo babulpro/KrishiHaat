@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { Button } from "@/components/ui/button";
 import { FormError, HelperText, Label } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { authRequest } from "@/lib/api";
 import {
   resetPasswordSchema,
@@ -105,9 +105,8 @@ export function ResetPasswordForm() {
         <form onSubmit={onSubmit} className="space-y-4 sm:space-y-5" noValidate>
           <div>
             <Label htmlFor="newPassword">New password</Label>
-            <Input
+            <PasswordInput
               id="newPassword"
-              type="password"
               autoComplete="new-password"
               autoFocus
               placeholder="At least 6 characters"
@@ -122,9 +121,8 @@ export function ResetPasswordForm() {
 
           <div>
             <Label htmlFor="confirmPassword">Confirm new password</Label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
               placeholder="Repeat your new password"
               error={Boolean(form.formState.errors.confirmPassword)}

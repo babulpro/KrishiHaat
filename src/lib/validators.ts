@@ -59,6 +59,23 @@ export const resetPasswordSchema = z
 
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "Confirm your new password"),
+  })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  })
+  .refine((values) => values.currentPassword !== values.newPassword, {
+    path: ["newPassword"],
+    message: "New password must be different from your current password",
+  });
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+
 export const orderSchema = z.object({
   quantityKg: z.coerce
     .number()
