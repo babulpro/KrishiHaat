@@ -135,14 +135,20 @@ export type PaymentRecordStatus =
   | "CANCELLED"
   | "REFUND_PENDING";
 
+export type PaymentRecordType = "order" | "subscription";
+
 export interface PaymentRecord {
   _id: string;
+  type?: PaymentRecordType;
   orderId?: string;
   tranId: string;
   amount: number;
   currency?: string;
   status: PaymentRecordStatus;
   stripeSessionId?: string;
+  stripeInvoiceId?: string;
+  stripeSubscriptionId?: string;
+  plan?: "monthly" | "yearly";
   buyerEmail?: string;
   operatorEmail?: string;
   cropName?: string;
@@ -181,6 +187,10 @@ export interface AdminPaymentsData {
   summary?: {
     totalPaidRevenue?: number;
     paidPaymentsCount?: number;
+    orderRevenue?: number;
+    orderPaymentsCount?: number;
+    subscriptionRevenue?: number;
+    subscriptionPaymentsCount?: number;
   };
 }
 
@@ -236,6 +246,10 @@ export interface AdminStats {
   payments: {
     totalPaidRevenue: number;
     paidPaymentsCount: number;
+    orderRevenue?: number;
+    orderPaymentsCount?: number;
+    subscriptionRevenue?: number;
+    subscriptionPaymentsCount?: number;
   };
   chart: {
     revenueByCrop: StatsChartPoint[];

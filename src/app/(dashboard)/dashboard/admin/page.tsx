@@ -29,7 +29,7 @@ const cards = [
   {
     href: "/dashboard/admin/payments",
     title: "Payments",
-    description: "Review payment records and paid revenue.",
+    description: "Review order payments, operator subscriptions, and revenue.",
     icon: CreditCard,
   },
 ];
@@ -92,8 +92,16 @@ export default function AdminDashboardPage() {
             <Stat label="Total batches" value={String(stats?.batches.total ?? 0)} />
             <Stat label="Open batches" value={String(stats?.batches.open ?? 0)} />
             <Stat
-              label="Paid revenue"
+              label="Total paid revenue"
               value={formatMoney(stats?.payments.totalPaidRevenue ?? 0)}
+            />
+            <Stat
+              label="Order revenue"
+              value={formatMoney(stats?.payments.orderRevenue ?? 0)}
+            />
+            <Stat
+              label="Subscription revenue"
+              value={formatMoney(stats?.payments.subscriptionRevenue ?? 0)}
             />
             <Stat
               label="Paid payments"
@@ -104,10 +112,10 @@ export default function AdminDashboardPage() {
           <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
             <div className="border-b border-border px-4 py-4 sm:px-5">
               <h2 className="text-base font-bold text-foreground sm:text-lg">
-                Paid revenue by crop
+                Paid revenue by source
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Aggregated from confirmed payments across the platform.
+                Aggregated from confirmed order payments and operator Premium subscriptions.
               </p>
             </div>
             <div className="p-3 sm:p-5">
@@ -116,7 +124,7 @@ export default function AdminDashboardPage() {
               ) : (
                 <EmptyState
                   title="No paid revenue yet"
-                  description="The chart will appear after the first confirmed payment."
+                  description="The chart will appear after the first paid order or subscription."
                 />
               )}
             </div>
