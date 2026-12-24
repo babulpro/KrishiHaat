@@ -41,6 +41,11 @@ export const statsKeys = {
   admin: () => ["stats", "admin"] as const,
 };
 
+export const operatorKeys = {
+  orders: (paymentStatus?: string) =>
+    ["operator", "orders", { paymentStatus: paymentStatus || "" }] as const,
+};
+
 export const userKeys = {
   me: () => ["users", "me"] as const,
 };

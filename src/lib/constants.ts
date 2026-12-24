@@ -99,3 +99,12 @@ export const ORDER_PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {
   paid: "Paid",
   refund_pending: "Refund Pending",
 };
+
+export const PAYMENT_STATUS_BADGE_CLASSES: Record<
+  OrderPaymentStatus,
+  string
+> = {
+  paid: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  unpaid: "bg-rose-50 text-rose-700 ring-rose-200",
+  refund_pending: "bg-amber-50 text-amber-700 ring-amber-200",
+};

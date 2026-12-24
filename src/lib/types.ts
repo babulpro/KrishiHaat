@@ -220,8 +220,28 @@ export interface OperatorStats {
   totalKgListed: number;
   totalKgSold: number;
   availableKg: number;
+  totalOrders?: number;
+  paidOrdersCount?: number;
+  unpaidOrdersCount?: number;
+  unpaidRevenue?: number;
+  refundPendingOrdersCount?: number;
   totalRevenue: number;
   paidPaymentsCount: number;
+}
+
+export interface OperatorOrdersSummary {
+  totalOrders: number;
+  paidOrdersCount: number;
+  paidRevenue: number;
+  unpaidOrdersCount: number;
+  unpaidRevenue: number;
+  refundPendingOrdersCount: number;
+  refundPendingRevenue: number;
+}
+
+export interface OperatorOrdersData {
+  orders: Order[];
+  summary: OperatorOrdersSummary;
 }
 
 export interface AdminStats {

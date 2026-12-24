@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { useBatchOrders } from "@/hooks/use-operator-batches";
-import { formatDate, formatMoney, formatQuantity } from "@/lib/utils";
+import {
+  ORDER_PAYMENT_LABELS,
+  PAYMENT_STATUS_BADGE_CLASSES,
+  statusLabel,
+} from "@/lib/constants";
+import { cn, formatDate, formatMoney, formatQuantity } from "@/lib/utils";
+import type { OrderPaymentStatus } from "@/lib/types";
 
 export default function BatchOrdersPage() {
   const { id } = useParams<{ id: string }>();
@@ -20,7 +26,7 @@ export default function BatchOrdersPage() {
       <div>
         <Link href="/dashboard/operator/batches" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">← Back to my batches</Link>
         <h1 className="mt-3 break-words text-xl font-bold text-foreground sm:text-2xl">{batch.title}</h1>
-        <p className="mt-1 break-words text-sm text-muted">{batch.cropName} • {batch.district ?? batch.location?.district ?? "—"} • {batch.status}</p>
+        <p className="mt-1 break-words text-sm text-muted">{batch.cropName} • {batch.district ?? batch.location?.district ?? "—"} • {statusLabel(batch.status)}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -58,11 +64,13 @@ export default function BatchOrdersPage() {
                   </div>
                   <div className="min-w-0">
                     <dt className="font-semibold uppercase tracking-wide text-muted">Order</dt>
-                    <dd className="mt-0.5 capitalize text-foreground">{o.status}</dd>
+                    <dd className="mt-0.5 text-foreground">{statusLabel(o.status)}</dd>
                   </div>
                   <div className="min-w-0">
                     <dt className="font-semibold uppercase tracking-wide text-muted">Payment</dt>
-                    <dd className="mt-0.5 capitalize text-foreground">{o.paymentStatus.replace("_", " ")}</dd>
+                    <dd className="mt-1">
+                      <PaymentBadge status={o.paymentStatus} />
+                    </dd>
                   </div>
                   <div className="col-span-2 min-w-0">
                     <dt className="font-semibold uppercase tracking-wide text-muted">Date</dt>
@@ -98,8 +106,10 @@ export default function BatchOrdersPage() {
                       <p>{formatMoney(o.totalAmount)}</p>
                       {o.unitPrice !== undefined ? <p className="text-xs text-muted">{formatMoney(o.unitPrice)}/kg</p> : null}
                     </td>
-                    <td className="px-4 py-3 capitalize text-muted">{o.status}</td>
-                    <td className="px-4 py-3 capitalize text-muted">{o.paymentStatus.replace("_", " ")}</td>
+                    <td className="px-4 py-3 text-muted">{statusLabel(o.status)}</td>
+                    <td className="px-4 py-3">
+                      <PaymentBadge status={o.paymentStatus} />
+                    </td>
                     <td className="px-4 py-3 text-muted">{formatDate(o.createdAt)}</td>
                   </tr>
                 ))}
@@ -118,5 +128,19 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="text-[11px] font-bold uppercase tracking-wide text-muted sm:text-xs">{label}</p>
       <p className="mt-1.5 break-words text-base font-bold text-foreground sm:mt-2 sm:text-xl">{value}</p>
     </div>
+  );
+}
+
+function PaymentBadge({ status }: { status: OrderPaymentStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1",
+        PAYMENT_STATUS_BADGE_CLASSES[status] ??
+          "bg-slate-100 text-slate-700 ring-slate-200",
+      )}
+    >
+      {ORDER_PAYMENT_LABELS[status] ?? statusLabel(status)}
+    </span>
   );
 }
