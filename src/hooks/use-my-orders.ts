@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "@/lib/api";
-import type { OrderListData, OrderStatus } from "@/lib/types";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiGet, apiPost } from "@/lib/api";
+import type { Order, OrderListData, OrderStatus } from "@/lib/types";
 
 export function useMyOrders(status?: OrderStatus | "") {
   return useQuery({
@@ -10,5 +10,21 @@ export function useMyOrders(status?: OrderStatus | "") {
         query: { status: status || undefined },
       }),
     staleTime: 20_000,
+  });
+}
+
+export type PayOrderData = {
+  order: Order;
+  checkoutUrl: string;
+  sessionId?: string;
+};
+
+export function usePayMyOrder() {
+  return useMutation({
+    mutationFn: (orderId: string) =>
+      apiPost<PayOrderData>(
+        `/api/orders/${encodeURIComponent(orderId)}/pay`,
+        {},
+      ),
   });
 }
