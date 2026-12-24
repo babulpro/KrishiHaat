@@ -243,7 +243,7 @@ function PremiumPageContent() {
                       </li>
                       <li className="flex items-start gap-2">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true" />
-                        Secure recurring billing via Stripe
+                        Secure recurring billing
                       </li>
                     </ul>
 
@@ -270,9 +270,9 @@ function PremiumPageContent() {
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
             <p>
               Premium unlocks unlimited active batches for verified operators.
-              Payments are handled securely by Stripe and renew automatically
-              each month or year. Delivered and cancelled batches do not count
-              toward the Free plan limit.
+              Payments are handled securely and renew automatically each month
+              or year. Delivered and cancelled batches do not count toward the
+              Free plan limit.
             </p>
           </div>
         </>

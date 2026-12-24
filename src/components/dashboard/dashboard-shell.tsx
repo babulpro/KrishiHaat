@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useAuth } from "@/components/providers/auth-provider";
+import { ROLE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export type DashNavItem = { href: string; label: string; icon: LucideIcon };
@@ -83,7 +84,7 @@ export function DashboardShell({
             </div>
             <div className="mt-6 border-t border-border pt-4">
               <p className="px-3 text-sm font-semibold text-foreground">{user?.name}</p>
-              <p className="px-3 text-xs capitalize text-muted">{user?.role}</p>
+              <p className="px-3 text-xs text-muted">{user ? ROLE_LABELS[user.role] : ""}</p>
               <button
                 onClick={() => void onLogout()}
                 disabled={loggingOut}

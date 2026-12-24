@@ -29,7 +29,7 @@ const cards = [
   {
     href: "/dashboard/admin/payments",
     title: "Payments",
-    description: "Review Stripe payment records and paid revenue.",
+    description: "Review payment records and paid revenue.",
     icon: CreditCard,
   },
 ];
@@ -107,7 +107,7 @@ export default function AdminDashboardPage() {
                 Paid revenue by crop
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Aggregated from confirmed Stripe payments across the platform.
+                Aggregated from confirmed payments across the platform.
               </p>
             </div>
             <div className="p-3 sm:p-5">

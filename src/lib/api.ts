@@ -76,6 +76,24 @@ export function toQueryString(
   return serialized ? `?${serialized}` : "";
 }
 
+function friendlyErrorMessage(message: string | undefined) {
+  const raw = message?.trim() ?? "";
+  if (!raw) return "Something went wrong. Please try again.";
+  if (/\btoken\b|jwt|session (?:has )?expired/i.test(raw)) {
+    return "Your session has expired. Please log in again.";
+  }
+  if (/unauthori[sz]ed|login required/i.test(raw)) {
+    return "Please log in to continue.";
+  }
+  if (/forbidden/i.test(raw)) {
+    return "You don’t have permission to do that.";
+  }
+  if (/internal server|server error|mongodb|mongoose|econn|enotfound|stack trace/i.test(raw)) {
+    return "Something went wrong. Please try again.";
+  }
+  return raw;
+}
+
 async function parseResponse<T>(response: Response): Promise<T> {
   const text = await response.text();
   let payload: unknown = null;
@@ -85,7 +103,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
       payload = JSON.parse(text);
     } catch {
       throw new ApiClientError(
-        "The server returned an invalid response.",
+        "Something went wrong. Please try again.",
         response.status,
       );
     }
@@ -98,8 +116,8 @@ async function parseResponse<T>(response: Response): Promise<T> {
   if (isFailure) {
     const message =
       isRecord(payload) && typeof payload.message === "string"
-        ? payload.message
-        : `Request failed with status ${response.status}`;
+        ? friendlyErrorMessage(payload.message)
+        : "Something went wrong. Please try again.";
 
     throw new ApiClientError(
       message,
@@ -146,17 +164,25 @@ export async function request<T>(
     finalHeaders.set("Authorization", `Bearer ${authToken}`);
   }
 
-  const response = await fetch(
-    `${apiUrl(path)}${toQueryString(query)}`,
-    {
-      ...rest,
-      method: method ?? (body !== undefined ? "POST" : "GET"),
-      headers: finalHeaders,
-      credentials: "include",
-      cache: cache ?? "no-store",
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    },
-  );
+  let response: Response;
+  try {
+    response = await fetch(
+      `${apiUrl(path)}${toQueryString(query)}`,
+      {
+        ...rest,
+        method: method ?? (body !== undefined ? "POST" : "GET"),
+        headers: finalHeaders,
+        credentials: "include",
+        cache: cache ?? "no-store",
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      },
+    );
+  } catch {
+    throw new ApiClientError(
+      "Could not connect. Please check your internet connection and try again.",
+      0,
+    );
+  }
 
   if (response.status === 401 && auth && authToken && unauthorizedHandler) {
     unauthorizedHandler();

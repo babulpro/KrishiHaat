@@ -27,7 +27,7 @@ export default function AdminPaymentsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">Payments</h1>
-          <p className="mt-1 text-sm text-muted">Review Stripe payment records and paid revenue.</p>
+          <p className="mt-1 text-sm text-muted">Review payment records and paid revenue.</p>
         </div>
         <div className="w-full sm:w-52">
           <Select value={status} onChange={(e) => setStatus(e.target.value as PaymentRecordStatus | "")}>

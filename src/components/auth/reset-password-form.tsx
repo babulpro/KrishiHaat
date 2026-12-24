@@ -77,8 +77,7 @@ export function ResetPasswordForm() {
           <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
-              Your password was reset and existing sessions were signed out for
-              security.
+              Your password has been reset. For your security, all other devices have been signed out.
             </p>
           </div>
           <Link href="/login" className="block">

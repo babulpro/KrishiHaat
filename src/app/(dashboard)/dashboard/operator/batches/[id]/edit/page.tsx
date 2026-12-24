@@ -111,7 +111,7 @@ export default function EditBatchPage() {
       </div>
 
       {!isOpen ? (
-        <EmptyState title="This batch cannot be edited" description="Only open batches can be edited (backend rule)." action={<Link href="/dashboard/operator/batches" className="text-sm font-bold text-forest hover:underline">Back to my batches</Link>} />
+        <EmptyState title="This batch cannot be edited" description="Only open batches can be edited." action={<Link href="/dashboard/operator/batches" className="text-sm font-bold text-forest hover:underline">Back to my batches</Link>} />
       ) : (
         <Card><CardContent className="p-4 sm:p-6">
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>

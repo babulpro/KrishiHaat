@@ -17,8 +17,8 @@ const steps = [
   },
   {
     icon: CreditCard,
-    title: "Stripe checkout",
-    description: "Payment is handled by Stripe. The server webhook confirms the order, so payment status stays accurate.",
+    title: "Secure payment",
+    description: "Pay securely online at checkout. Your order is confirmed as soon as payment succeeds.",
   },
   {
     icon: BadgeCheck,
@@ -39,7 +39,7 @@ export default function AboutPage() {
           About KrishiHaat
         </h1>
         <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-          KrishiHaat connects buyers directly with verified farm operators. Pre-order a harvest batch before it is collected, pay securely with Stripe, and receive fresh produce after harvest.
+          KrishiHaat connects buyers directly with verified farm operators. Pre-order a harvest batch before it is collected, pay securely online, and receive fresh produce after harvest.
         </p>
       </div>
 

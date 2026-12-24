@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 
 export const metadata = {
-  title: "Forbidden",
+  title: "Access Restricted",
 };
 
 export default function ForbiddenPage() {
@@ -13,10 +13,10 @@ export default function ForbiddenPage() {
           <ShieldAlert className="h-8 w-8" />
         </div>
         <p className="text-sm font-bold uppercase tracking-[0.25em] text-rose-600">
-          403
+          Restricted area
         </p>
         <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-4xl">
-          You do not have access to this page.
+          You don’t have access to this page.
         </h1>
         <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
           This area belongs to a different KrishiHaat role. Return to your

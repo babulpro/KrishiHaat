@@ -142,7 +142,7 @@ export async function signInWithEmail(values: LoginValues) {
 
   const session = await restoreSession();
   if (!session) {
-    throw new Error("Login succeeded but the session could not be restored.");
+    throw new Error("You’re signed in, but we couldn’t finish loading your account. Please refresh the page.");
   }
 
   return session;
@@ -166,7 +166,7 @@ export async function signUpWithEmail(values: RegisterValues) {
   const session = await restoreSession();
   if (!session) {
     throw new Error(
-      "Registration succeeded but the session could not be restored.",
+      "Your account was created, but we couldn’t finish signing you in. Please log in.",
     );
   }
 

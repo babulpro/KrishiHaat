@@ -77,11 +77,11 @@ export function BatchDetails() {
         phone: values.phone,
         address: `${values.address.trim()}, ${values.district}`,
       });
-      if (!data?.checkoutUrl) throw new Error("Missing checkout URL");
+      if (!data?.checkoutUrl) throw new Error("Could not start secure payment. Please try again.");
       toast.success("Order created. Redirecting to secure payment...");
       window.location.assign(data.checkoutUrl);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not create order");
+      toast.error(err instanceof Error ? err.message : "Could not place pre-order");
     }
   });
 
@@ -188,7 +188,7 @@ export function BatchDetails() {
                   <span className="text-muted">Estimated total</span>
                   <span className="font-bold text-foreground">{formatMoney(total || batch.pricePerKg)}</span>
                 </div>
-                <p className="mt-1 text-xs text-muted">Final amount and delivery details are confirmed by backend.</p>
+                <p className="mt-1 text-xs text-muted">You’ll see and confirm the final total on the secure payment page before you pay.</p>
               </div>
 
               {!authLoading && !isAuthenticated ? (
@@ -197,7 +197,7 @@ export function BatchDetails() {
                 </Button>
               ) : !authLoading && user?.role !== "user" ? (
                 <div className="rounded-xl border border-border bg-background p-3 text-sm text-muted">
-                  Signed in as <span className="font-semibold capitalize">{user?.role}</span>. Only buyer (user) accounts can place pre-orders.
+                  Pre-orders are only available to buyer accounts. You’re signed in as {user?.role === "admin" ? "an admin" : "an operator"}.
                 </div>
               ) : (
                 <Button type="submit" className="w-full" loading={isSubmitting} disabled={!canOrder || authLoading}>

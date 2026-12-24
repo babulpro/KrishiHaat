@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/providers/auth-provider";
 import { apiGet } from "@/lib/api";
+import { ORDER_PAYMENT_LABELS, statusLabel } from "@/lib/constants";
 import type { Order, OrderListData } from "@/lib/types";
 
 interface PaymentSuccessStatusProps {
@@ -113,7 +114,8 @@ export function PaymentSuccessStatus({
       </p>
       <p className="mt-1 text-xs text-muted">
         {order.tranId ? `Order ${order.tranId} • ` : ""}
-        Status: {order.status} • Payment: {order.paymentStatus}
+        Status: {statusLabel(order.status)} • Payment:{" "}
+        {ORDER_PAYMENT_LABELS[order.paymentStatus] ?? statusLabel(order.paymentStatus)}
       </p>
     </div>
   );

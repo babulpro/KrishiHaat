@@ -5,6 +5,7 @@ import Link from "next/link";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/select";
 import { useMyPayments } from "@/hooks/use-my-payments";
+import { statusLabel } from "@/lib/constants";
 import { formatDate, formatMoney } from "@/lib/utils";
 import type { PaymentRecordStatus } from "@/lib/types";
 
@@ -28,12 +29,12 @@ export default function MyPaymentsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">My Payments</h1>
-          <p className="mt-1 text-sm text-muted">Your Stripe payment records for harvest pre-orders.</p>
+          <p className="mt-1 text-sm text-muted">Your payment records for harvest pre-orders.</p>
         </div>
         <div className="w-full sm:w-52">
           <Select value={status} onChange={(e) => setStatus(e.target.value as PaymentRecordStatus | "")}>
             <option value="">All statuses</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+            {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
           </Select>
         </div>
       </div>
@@ -59,7 +60,7 @@ export default function MyPaymentsPage() {
                     <p className="mt-0.5 text-xs text-muted">{formatDate(p.createdAt)}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusTone[p.status] ?? "bg-slate-100 text-slate-700"}`}>
-                    {p.status.replace("_", " ")}
+                    {statusLabel(p.status)}
                   </span>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs">
@@ -96,7 +97,7 @@ export default function MyPaymentsPage() {
                     <td className="px-4 py-3 text-foreground">{formatMoney(p.amount)}</td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusTone[p.status] ?? "bg-slate-100 text-slate-700"}`}>
-                        {p.status.replace("_", " ")}
+                        {statusLabel(p.status)}
                       </span>
                     </td>
                   </tr>

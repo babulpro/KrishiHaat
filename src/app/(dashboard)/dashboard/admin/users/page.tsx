@@ -358,7 +358,7 @@ export default function AdminUsersPage() {
         title={`Delete ${deleteTarget?.name || deleteTarget?.email || "user"}?`}
         description={
           deleteTarget
-            ? `This permanently removes ${deleteTarget.name || deleteTarget.email} (${roleLabel(deleteTarget.role)}) and ALL related activity: batches they created, orders they placed or received, payment records, and login sessions.`
+            ? `This permanently removes ${deleteTarget.name || deleteTarget.email} (${roleLabel(deleteTarget.role)}) and all related activity, including batches they created, orders they placed or received, and payment records.`
             : ""
         }
         confirmLabel="Delete user & activity"

@@ -27,7 +27,7 @@ const iconPickerOptions = CROP_ICON_SUGGESTIONS.filter(
 const schema = z.object({
   name: z.string().trim().min(2, "Crop name is required"),
   category: z.enum(CROP_CATEGORIES, { message: "Select a category" }),
-  image: z.union([z.string().trim().url("Enter a valid image URL"), z.literal("")]).optional(),
+  image: z.union([z.string().trim().url("Enter a valid image link"), z.literal("")]).optional(),
   season: z.string().trim().optional(),
   description: z.string().trim().optional(),
   isActive: z.boolean(),
@@ -114,7 +114,7 @@ export default function AdminCropsPage() {
   });
 
   const onDelete = async (crop: Crop) => {
-    if (!confirm(`Deactivate "${crop.name}"? This soft-deletes the crop (sets inactive).`)) return;
+    if (!confirm(`Deactivate "${crop.name}"? It will no longer appear when operators create new batches.`)) return;
     try {
       await deleteMut.mutateAsync(crop._id);
       toast.success("Crop deactivated.");
@@ -163,7 +163,7 @@ export default function AdminCropsPage() {
                 <FormError message={errors.category?.message} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="image">Crop icon or image URL</Label>
+                <Label htmlFor="image">Crop icon or image link</Label>
                 <div className="flex items-start gap-3">
                   <CropVisual
                     name={nameValue}
@@ -172,7 +172,7 @@ export default function AdminCropsPage() {
                     size="lg"
                   />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <Input id="image" {...register("image")} placeholder="Pick an icon below or paste https://..." />
+                    <Input id="image" {...register("image")} placeholder="Pick an icon below or paste an image link" />
                     <div className="flex flex-wrap items-center gap-2">
                       {suggestedIcon && suggestedIcon.image !== imageValue ? (
                         <Button
@@ -235,7 +235,7 @@ export default function AdminCropsPage() {
                   })}
                 </div>
                 <HelperText>
-                  Icons are saved as image URLs, so they load on every device. You can also paste your own photo URL.
+                  Crop icons work on every device. You can also paste a direct image link.
                 </HelperText>
               </div>
               <div className="space-y-2">
@@ -250,7 +250,7 @@ export default function AdminCropsPage() {
                 <input type="checkbox" className="h-5 w-5 rounded border-border accent-forest" {...register("isActive")} />
                 Active (visible for operators)
               </label>
-              <HelperText>Delete uses the backend soft-delete and marks the crop inactive.</HelperText>
+              <HelperText>Deactivating hides the crop from new batches. Existing batches are not affected.</HelperText>
               <Button type="submit" className="w-full" loading={isSubmitting || createMut.isPending || updateMut.isPending} disabled={busy}>
                 {editing ? "Save changes" : "Create crop"}
               </Button>

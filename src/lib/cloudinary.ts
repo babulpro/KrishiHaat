@@ -27,20 +27,14 @@ export function validateBatchImage(file: File) {
   return null;
 }
 
-function readCloudinaryError(responseText: string, status: number) {
-  try {
-    const parsed = JSON.parse(responseText) as {
-      error?: { message?: string };
-    };
-    const message = parsed.error?.message?.trim();
-    if (!message) return null;
-    if (status === 400 && /preset/i.test(message)) {
-      return "Cloudinary upload preset is invalid. Check NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET.";
-    }
-    return message;
-  } catch {
-    return null;
+function readCloudinaryError(status: number) {
+  if (status === 400) {
+    return "Could not upload this image. Please choose a different photo and try again.";
   }
+  if (status === 401 || status === 403 || status >= 500) {
+    return "Image uploads are temporarily unavailable. Please try again in a moment.";
+  }
+  return null;
 }
 
 /**
@@ -54,7 +48,7 @@ export function uploadBatchImage(
   if (!isCloudinaryConfigured()) {
     return Promise.reject(
       new CloudinaryUploadError(
-        "Image upload is not configured. Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET.",
+        "Image uploads are temporarily unavailable. You can still save without an image.",
       ),
     );
   }
@@ -102,7 +96,7 @@ export function uploadBatchImage(
 
       reject(
         new CloudinaryUploadError(
-          readCloudinaryError(xhr.responseText, xhr.status) ||
+          readCloudinaryError(xhr.status) ||
             "Could not upload image. Please try again.",
         ),
       );

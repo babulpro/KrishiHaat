@@ -1,7 +1,7 @@
 import { Loader2 } from "lucide-react";
 
 export function AuthLoading({
-  label = "Checking your session...",
+  label = "Loading your account...",
 }: {
   label?: string;
 }) {

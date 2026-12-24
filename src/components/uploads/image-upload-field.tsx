@@ -49,7 +49,7 @@ export function ImageUploadField({
   onUploadingChange,
   allowRemove = true,
   shape = "wide",
-  helperText = "JPG, PNG, WEBP or AVIF, up to 5 MB. Uploaded directly to Cloudinary.",
+  helperText = "JPG, PNG, WEBP or AVIF, up to 5 MB.",
   emptyTitle = "Click to upload or drag and drop",
   emptyHint = "A clear photo helps buyers trust the harvest.",
 }: ImageUploadFieldProps) {
@@ -116,13 +116,7 @@ export function ImageUploadField({
 
       {!configured ? (
         <p className="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-4 text-xs text-amber-800">
-          Image upload is not configured. Set{" "}
-          <code className="font-semibold">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code>{" "}
-          and{" "}
-          <code className="font-semibold">
-            NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
-          </code>{" "}
-          to enable image uploads. You can still save without an image.
+          Image uploads are temporarily unavailable. You can still save without an image.
         </p>
       ) : hasImage ? (
         <div className="space-y-3">

@@ -11,14 +11,13 @@ async function SuccessContent({
   searchParams: Promise<{ session_id?: string; tran_id?: string }>;
 }) {
   const sp = await searchParams;
-  const ref = sp.session_id || sp.tran_id;
   return (
     <PaymentResult
       icon={CheckCircle2}
       tone="success"
       title="Payment successful"
       message="Your pre-order payment was received. We’ll show the latest order status below as soon as it’s available."
-      detail={ref ? `Reference: ${ref}` : undefined}
+      detail={sp.tran_id ? `Order reference: ${sp.tran_id}` : undefined}
       actions={[
         { href: "/dashboard/user/orders", label: "View my orders" },
         { href: "/batches", label: "Browse more batches", variant: "outline" },
