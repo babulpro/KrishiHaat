@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DISTRICTS } from "@/constants/districts";
 import { useBatch } from "@/hooks/use-batch";
+import { SimilarBatches } from "@/components/batches/similar-batches";
 import { apiPost } from "@/lib/api";
 import { formatDate, formatMoney, formatQuantity } from "@/lib/utils";
 import { orderSchema, type OrderValues } from "@/lib/validators";
@@ -113,7 +114,8 @@ export function BatchDetails() {
       : rawAddress || rawDistrict || "-";
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+    <>
+    <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14 lg:px-8 lg:pb-12 lg:pt-16">
       <Link href="/batches" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">← Back to batches</Link>
 
       <div className="mt-4 grid gap-6 sm:mt-6 lg:grid-cols-2 lg:gap-8">
@@ -207,6 +209,8 @@ export function BatchDetails() {
         </Card>
       </div>
     </section>
+    <SimilarBatches batch={batch} />
+    </>
   );
 }
 

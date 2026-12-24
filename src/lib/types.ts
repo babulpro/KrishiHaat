@@ -276,6 +276,7 @@ export interface AiAssistantPayload {
 
 export interface BatchQuery {
   search?: string;
+  cropId?: string;
   category?: CropCategory | "";
   district?: string;
   sort?: BatchSort | "";
